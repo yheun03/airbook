@@ -1,251 +1,236 @@
 <template>
     <div class="airline-home">
-        <section class="airline-hero">
-            <div class="airline-hero__content">
-                <p class="airline__eyebrow">
-                    <span class="airline-hero__line" />
-                    {{ t('onair.heroEyebrow') }}
-                </p>
-                <h1>
-                    {{ t('onair.heroTitle') }}
-                    <br />
-                    <em>{{ t('onair.heroTitle2') }}</em>
-                </h1>
-                <p class="airline-hero__description">{{ t('onair.heroDesc') }}</p>
-                <span class="airline-hero__edition">YOUR JOURNEY, KOREAN AIR. &nbsp; / &nbsp; 001</span>
-            </div>
-            <div class="airline-hero__visual" aria-hidden="true">
-                <div class="airline-hero__sun" />
-                <div class="airline-hero__cloud airline-hero__cloud--one" />
-                <div class="airline-hero__cloud airline-hero__cloud--two" />
-                <svg class="airline-hero__wing" viewBox="0 0 580 380">
-                    <defs>
-                        <linearGradient id="wing" x1="0" x2="1" y1="1" y2="0">
-                            <stop stop-color="#e8eff3" />
-                            <stop offset=".65" stop-color="#fff" />
-                            <stop offset="1" stop-color="#c6d6e8" />
-                        </linearGradient>
-                    </defs>
-                    <path d="m-35 330 545-257-55 107-347 200Z" fill="url(#wing)" />
-                    <path d="m445 104 65-31-14-64-15 5Z" fill="#071d75" />
-                    <path d="m55 337 390-188-15 31L95 363Z" fill="#c1cfdf" />
-                    <path d="m90 340 330-163" stroke="#a6b8cd" stroke-width="1" />
-                    <path d="m162 286 34 20m78-71 31 17" stroke="#c0cede" stroke-width="2" />
-                </svg>
-                <span class="airline-hero__visual-caption">
-                    ABOVE THE EVERYDAY.
-                    <br />
-                    <strong>35,000 FT OF POSSIBILITY</strong>
-                </span>
-                <span class="airline-hero__coordinates">37°27′ N &nbsp; 126°27′ E</span>
-            </div>
-        </section>
-        <section class="airline-search" :aria-label="t('onair.search')">
-            <nav class="airline-search__quick-nav" aria-label="빠른 메뉴">
-                <NuxtLink to="/" class="is-current" aria-current="page">✈ 항공권 예매</NuxtLink>
-                <NuxtLink to="/my-booking">♙ 나의 여행</NuxtLink>
-                <NuxtLink to="/check-in">▣ 체크인</NuxtLink>
-                <NuxtLink to="/travel-guide">◷ 출도착 / 스케줄</NuxtLink>
-            </nav>
-            <form @submit.prevent="submit" @keydown.esc.prevent="closePanel()">
-                <div class="airline-search__top">
-                    <div class="airline__inline">
-                        <div class="airline-search__modes" role="group" aria-label="예매 방식">
-                            <button type="button" :class="{ 'is-active': bookingMode === 'fare' }"
-                                @click="bookingMode = 'fare'">예매</button>
-                            <button type="button" :class="{ 'is-active': bookingMode === 'miles' }"
-                                @click="bookingMode = 'miles'">마일리지 예매</button>
+        <div class="airline-booking-stage"
+            :style="{ '--onair-booking-bg': `url(&quot;${referenceAsset('main-bg-img-motif-pc.jpg')}&quot;)`, '--onair-booking-bg-mobile': `url(&quot;${referenceAsset('main-bg-img-motif-mo.jpg')}&quot;)` }">
+            <section class="airline-search ui-quickbooking quickbookings" :aria-label="t('onair.search')">
+                <nav class="airline-search__quick-nav ui-quickbooking__tabs" aria-label="빠른 메뉴">
+                    <NuxtLink to="/" class="is-current" aria-current="page">
+                        <OnairIcon name="flight" />항공권 예매
+                    </NuxtLink>
+                    <NuxtLink to="/my-booking">
+                        <OnairIcon name="profile" />나의 여행
+                    </NuxtLink>
+                    <NuxtLink to="/check-in">
+                        <OnairIcon name="ticket" />체크인
+                    </NuxtLink>
+                    <NuxtLink to="/travel-guide">
+                        <OnairIcon name="time" />출도착 / 스케줄
+                    </NuxtLink>
+                </nav>
+                <form
+                    class="airline-search__panel ui-quickbooking__panel ui-quickbooking__panel-inner quickbookings__panel -booking -active"
+                    @submit.prevent="submit" @keydown.esc.prevent="closePanel()">
+                    <div class="airline-search__top ui-quickbooking__options">
+                        <div class="airline__inline">
+                            <div class="airline-search__modes" role="group" aria-label="예매 방식">
+                                <button type="button" :class="{ 'is-active': bookingMode === 'fare' }"
+                                    @click="bookingMode = 'fare'">예매</button>
+                                <button type="button" :class="{ 'is-active': bookingMode === 'miles' }"
+                                    @click="bookingMode = 'miles'">마일리지 예매</button>
+                            </div>
+                            <AppChoice v-model="form.trip" type="radio" variant="chip" name="trip" value="roundtrip"
+                                :label="t('onair.roundtrip')" />
+                            <AppChoice v-model="form.trip" type="radio" variant="chip" name="trip" value="oneway"
+                                :label="t('onair.oneway')" />
+                            <button type="button" class="airline-search__multi-city"
+                                @click="panelAnnouncement = '다구간 예약은 실제 대한항공 홈페이지에서 확인해 주세요.'">다구간
+                                <span aria-hidden="true">?</span></button>
                         </div>
-                        <AppChoice v-model="form.trip" type="radio" variant="chip" name="trip" value="roundtrip"
-                            :label="t('onair.roundtrip')" />
-                        <AppChoice v-model="form.trip" type="radio" variant="chip" name="trip" value="oneway"
-                            :label="t('onair.oneway')" />
+                        <AppChoice v-model="nearbyDates" class="ui-quickbooking__search-option -flexible-check"
+                            label="가까운 날짜 함께 조회" />
                     </div>
-                    <AppChoice v-model="nearbyDates" label="가까운 날짜 함께 조회" />
-                </div>
-                <div class="airline-search__fields">
-                    <button id="departure-airport" class="korean-search-field korean-search-field--airport"
-                        type="button" aria-haspopup="dialog" aria-controls="airport-search-panel"
-                        :aria-expanded="activePanel === 'from'" @click="togglePanel('from')">
-                        <span>{{ t('onair.from') }}</span>
-                        <strong>{{ form.from }}</strong>
-                        <small>{{ airport(form.from).city }} / {{ airport(form.from).name }}</small>
-                    </button>
-                    <AppButton class="airline-search__swap" unstyled :aria-label="t('onair.swap')" @click="swap">⇄
-                    </AppButton>
-                    <button id="arrival-airport" class="korean-search-field korean-search-field--airport" type="button"
-                        aria-haspopup="dialog" aria-controls="airport-search-panel"
-                        :aria-expanded="activePanel === 'to'" @click="togglePanel('to')">
-                        <span>{{ t('onair.to') }}</span>
-                        <strong>{{ form.to }}</strong>
-                        <small>{{ airport(form.to).city }} / {{ airport(form.to).name }}</small>
-                    </button>
-                    <button id="departure-date" class="korean-search-field korean-search-field--date" type="button"
-                        aria-haspopup="dialog" aria-controls="date-search-panel"
-                        :aria-expanded="activePanel === 'dates'" @click="togglePanel('dates')">
-                        <span>{{ form.trip === 'roundtrip' ? '출발일 · 귀국일' : t('onair.departureDate') }}</span>
-                        <strong>{{ shortDate(form.departure) }}</strong>
-                        <small v-if="form.trip === 'roundtrip'">→ {{ shortDate(form.returning) }}</small>
-                    </button>
-                    <button id="travelers" class="korean-search-field korean-search-field--passengers" type="button"
-                        aria-haspopup="dialog" aria-controls="passenger-search-panel"
-                        :aria-expanded="activePanel === 'travelers'" @click="togglePanel('travelers')">
-                        <span>{{ t('onair.travelers') }}</span>
-                        <strong>성인 {{ form.adults }}</strong>
-                        <small>소아 0 · 유아 0</small>
-                    </button>
-                    <button id="cabin-class" class="korean-search-field korean-search-field--class" type="button"
-                        aria-haspopup="dialog" aria-controls="class-search-panel"
-                        :aria-expanded="activePanel === 'class'" @click="togglePanel('class')">
-                        <span>좌석 등급</span>
-                        <strong>{{ cabinLabel }}</strong>
-                    </button>
-                    <AppButton id="search-submit" class="airline-search__submit" type="submit" variant="fill"
-                        tone="primary" size="lg">
-                        {{ t('onair.searchFlights') }}
-                        <span aria-hidden="true">↗</span>
-                    </AppButton>
-                </div>
-                <div v-if="activePanel === 'from' || activePanel === 'to'" id="airport-search-panel"
-                    class="korean-search-panel korean-airport-panel" role="dialog" aria-modal="false"
-                    aria-labelledby="airport-search-title">
-                    <header>
-                        <h2 id="airport-search-title">지역과 도시 선택</h2>
-                        <button type="button" data-panel-close aria-label="공항 선택 닫기" @click="closePanel()">×</button>
-                    </header>
-                    <div class="korean-airport-panel__body">
-                        <nav aria-label="지역">
-                            <button v-for="(region, index) in regions" :key="region" type="button"
-                                :class="{ 'is-active': index === selectedRegion }"
-                                :aria-pressed="index === selectedRegion" @click="selectedRegion = index">{{
-                                    region }}</button>
-                        </nav>
-                        <div>
-                            <strong>대한항공 취항지</strong>
-                            <button v-for="item in filteredAirports" :key="item.value" type="button"
-                                :aria-label="`${item.city} ${item.name} ${item.value} 선택`"
-                                @click="selectAirport(item.value)">
-                                <span>✈ {{ item.city }} / {{ item.name }}</span>
-                                <b>{{ item.value }}</b>
+                    <div class="airline-search__fields ui-quickbooking__search quickbookings__booking-wrap">
+                        <div
+                            class="airline-search__fromto ui-quickbooking__search-option quickbookings__separate -fromto -itinerary">
+                            <button id="departure-airport" class="korean-search-field korean-search-field--airport"
+                                type="button" aria-haspopup="dialog" aria-controls="airport-search-panel"
+                                :aria-expanded="activePanel === 'from'" @click="togglePanel('from')">
+                                <span class="sr-only">{{ t('onair.from') }}</span>
+                                <strong>{{ form.from }}</strong>
+                                <small>{{ airport(form.from).city }}/{{ airport(form.from).name }}</small>
+                            </button>
+                            <AppButton class="airline-search__swap" unstyled :aria-label="t('onair.swap')"
+                                @click="swap">⇄
+                            </AppButton>
+                            <button id="arrival-airport" class="korean-search-field korean-search-field--airport"
+                                type="button" aria-haspopup="dialog" aria-controls="airport-search-panel"
+                                :aria-expanded="activePanel === 'to'" @click="togglePanel('to')">
+                                <span class="sr-only">{{ t('onair.to') }}</span>
+                                <strong>{{ form.to }}</strong>
+                                <small>{{ airport(form.to).city }}/{{ airport(form.to).name }}</small>
                             </button>
                         </div>
+                        <div class="airline-search__search-inner ui-quickbooking__search-inner">
+                            <button id="departure-date"
+                                class="korean-search-field korean-search-field--date ui-quickbooking__search-option quickbookings__separate -date"
+                                type="button" aria-haspopup="dialog" aria-controls="date-search-panel"
+                                :aria-expanded="activePanel === 'dates'" @click="togglePanel('dates')">
+                                <span>{{ form.trip === 'roundtrip' ? '출발일' : t('onair.departureDate') }}</span>
+                                <strong>
+                                    <OnairIcon name="calendar" />{{ shortDate(form.departure) }}<template
+                                        v-if="form.trip === 'roundtrip'"> ~ {{ shortDate(form.returning) }}</template>
+                                </strong>
+                            </button>
+                            <button id="travelers"
+                                class="korean-search-field korean-search-field--passengers ui-quickbooking__search-option quickbookings__separate -passenger"
+                                type="button" aria-haspopup="dialog" aria-controls="passenger-search-panel"
+                                :aria-expanded="activePanel === 'travelers'" @click="togglePanel('travelers')">
+                                <span>{{ t('onair.travelers') }}</span>
+                                <strong>성인 {{ form.adults }} <small>· 소아 0 · 유아 0</small></strong>
+                            </button>
+                            <button id="cabin-class"
+                                class="korean-search-field korean-search-field--class ui-quickbooking__search-option quickbookings__separate -class -seats"
+                                type="button" aria-haspopup="dialog" aria-controls="class-search-panel"
+                                :aria-expanded="activePanel === 'class'" @click="togglePanel('class')">
+                                <span>좌석 등급</span>
+                                <strong>{{ cabinLabel }}</strong>
+                            </button>
+                            <AppButton id="search-submit"
+                                class="airline-search__submit ui-quickbooking__search-button quickbookings__separate -search"
+                                type="submit" variant="fill" tone="primary" size="lg">
+                                {{ t('onair.searchFlights') }}
+                            </AppButton>
+                        </div>
                     </div>
-                </div>
-                <div v-if="activePanel === 'dates'" id="date-search-panel"
-                    class="korean-search-panel korean-calendar-panel" role="dialog" aria-modal="false"
-                    aria-labelledby="date-search-title">
-                    <header>
-                        <h2 id="date-search-title">출발일</h2>
-                        <button type="button" data-panel-close aria-label="날짜 선택 닫기" @click="closePanel()">×</button>
-                    </header>
-                    <div class="korean-calendar-panel__top">
-                        <button type="button" :class="{ 'is-active': form.trip === 'roundtrip' }"
-                            @click="form.trip = 'roundtrip'">왕복</button>
-                        <button type="button" :class="{ 'is-active': form.trip === 'oneway' }"
-                            @click="form.trip = 'oneway'">편도</button>
-                        <label><input type="checkbox" /> 가까운 날짜 함께 조회</label>
-                    </div>
-                    <div class="korean-calendar-panel__months">
-                        <section v-for="month in calendarMonths" :key="month.key">
-                            <h3>{{ month.year }}년 {{ month.month + 1 }}월</h3>
-                            <div class="korean-calendar-panel__week"><span v-for="day in weekDays" :key="day">{{ day
-                                    }}</span></div>
-                            <div class="korean-calendar-panel__days">
-                                <button v-for="(day, index) in month.days" :key="`${month.key}-${index}`" type="button"
-                                    :disabled="!day || day < dateAfter(0)" :aria-label="day ? fullDate(day) : undefined"
-                                    :aria-pressed="day ? day === form.departure || day === form.returning : undefined"
-                                    :class="{ 'is-selected': day === form.departure || day === form.returning, 'is-range': inRange(day) }"
-                                    @click="day && selectDate(day)">{{ day ? Number(day.slice(-2)) : '' }}</button>
+                    <div v-if="activePanel === 'from' || activePanel === 'to'" id="airport-search-panel"
+                        class="korean-search-panel korean-airport-panel" role="dialog" aria-modal="false"
+                        aria-labelledby="airport-search-title">
+                        <header>
+                            <h2 id="airport-search-title">지역과 도시 선택</h2>
+                            <button type="button" data-panel-close aria-label="공항 선택 닫기"
+                                @click="closePanel()">×</button>
+                        </header>
+                        <div class="korean-airport-panel__body">
+                            <nav aria-label="지역">
+                                <button v-for="(region, index) in regions" :key="region" type="button"
+                                    :class="{ 'is-active': index === selectedRegion }"
+                                    :aria-pressed="index === selectedRegion" @click="selectedRegion = index">{{
+                                        region }}</button>
+                            </nav>
+                            <div>
+                                <strong>대한항공 취항지</strong>
+                                <button v-for="item in filteredAirports" :key="item.value" type="button"
+                                    :aria-label="`${item.city} ${item.name} ${item.value} 선택`"
+                                    @click="selectAirport(item.value)">
+                                    <span>
+                                        <OnairIcon name="flight" />{{ item.city }} / {{ item.name }}
+                                    </span>
+                                    <b>{{ item.value }}</b>
+                                </button>
                             </div>
-                        </section>
-                    </div>
-                </div>
-                <div v-if="activePanel === 'travelers'" id="passenger-search-panel"
-                    class="korean-search-panel korean-passenger-panel" role="dialog" aria-modal="false"
-                    aria-labelledby="passenger-search-title">
-                    <header>
-                        <h2 id="passenger-search-title">승객 선택</h2>
-                        <button type="button" data-panel-close aria-label="승객 선택 닫기" @click="closePanel()">×</button>
-                    </header>
-                    <div class="korean-passenger-panel__counts">
-                        <div>
-                            <strong>성인 <small>만 12세 이상</small></strong>
-                            <span><button type="button" aria-label="성인 인원 감소" :disabled="form.adults <= 1"
-                                    @click="changeAdults(-1)">−</button><b>{{ form.adults }}</b><button type="button"
-                                    aria-label="성인 인원 증가" :disabled="form.adults >= 2"
-                                    @click="changeAdults(1)">＋</button></span>
                         </div>
-                        <div><strong>소아 <small>만 2~11세</small></strong><span><button type="button"
-                                    disabled>−</button><b>0</b><button type="button" disabled>＋</button></span></div>
-                        <div><strong>유아 <small>만 2세 미만</small></strong><span><button type="button"
-                                    disabled>−</button><b>0</b><button type="button" disabled>＋</button></span></div>
                     </div>
-                    <div class="korean-passenger-panel__notice">소아와 유아를 포함한 예약은 실제 대한항공 홈페이지에서 자세한 규정을 확인해 주세요.</div>
-                    <AppButton variant="fill" tone="primary" @click="closePanel(true)">확인</AppButton>
-                </div>
-                <div v-if="activePanel === 'class'" id="class-search-panel"
-                    class="korean-search-panel korean-class-panel" role="dialog" aria-modal="false"
-                    aria-labelledby="class-search-title">
-                    <header>
-                        <h2 id="class-search-title">좌석 등급 선택</h2>
-                        <button type="button" data-panel-close aria-label="좌석 등급 선택 닫기" @click="closePanel()">×</button>
-                    </header>
-                    <div class="korean-class-panel__options">
-                        <button v-for="item in cabinClasses" :key="item.value" type="button"
-                            :class="{ 'is-active': form.cabin === item.value }"
-                            :aria-pressed="form.cabin === item.value" @click="selectCabinClass(item.value)">{{
-                            item.label }}</button>
-                    </div>
-                    <label class="korean-class-panel__upgrade">
-                        <span>마일리지로 좌석 승급을 하시겠습니까?</span>
-                        <input v-model="upgradeWithMiles" type="checkbox" />
-                    </label>
-                </div>
-                <p class="sr-only" aria-live="polite">{{ panelAnnouncement }}</p>
-                <p v-if="error" id="search-error" class="airline__error" role="alert" tabindex="-1">{{
-                    t(`onair.${error}`) }}</p>
-            </form>
-        </section>
-        <section class="airline-home-banner">
-            <strong>대한항공 예약 서비스를 한눈에 확인해 보세요</strong>
-            <span>항공권 검색부터 좌석 선택과 결제까지 한 번에 진행할 수 있습니다.</span>
-            <b>FAQ</b>
-        </section>
-        <section class="airline-destinations">
-            <header class="airline__section-heading">
-                <div>
-                    <p class="airline__eyebrow">FIND YOUR NEXT SCENE</p>
-                    <h2>{{ t('onair.destTitle') }}</h2>
-                </div>
-                <p>{{ t('onair.destDesc') }}</p>
-            </header>
-            <div class="airline-destinations__grid">
-                <button v-for="destination in destinations" :key="destination.code" class="airline-destination"
-                    :class="`airline-destination--${destination.key}`" type="button"
-                    @click="chooseDestination(destination.code)">
-                    <div class="airline-destination__art" aria-hidden="true">
-                        <span class="airline-destination__sun" />
-                        <span class="airline-destination__building" />
-                        <span class="airline-destination__code">{{ destination.code }}</span>
-                        <span class="airline-destination__arrow">↗</span>
-                    </div>
-                    <div class="airline-destination__info">
-                        <div>
-                            <h3>
-                                {{ t(`onair.${destination.key}`) }}
-                                <small>{{ destination.english }}</small>
-                            </h3>
-                            <p>{{ t(`onair.${destination.key}Desc`) }}</p>
+                    <div v-if="activePanel === 'dates'" id="date-search-panel"
+                        class="korean-search-panel korean-calendar-panel" role="dialog" aria-modal="false"
+                        aria-labelledby="date-search-title">
+                        <header>
+                            <h2 id="date-search-title">출발일</h2>
+                            <button type="button" data-panel-close aria-label="날짜 선택 닫기"
+                                @click="closePanel()">×</button>
+                        </header>
+                        <div class="korean-calendar-panel__top">
+                            <button type="button" :class="{ 'is-active': form.trip === 'roundtrip' }"
+                                @click="form.trip = 'roundtrip'">왕복</button>
+                            <button type="button" :class="{ 'is-active': form.trip === 'oneway' }"
+                                @click="form.trip = 'oneway'">편도</button>
+                            <label><input type="checkbox" /> 가까운 날짜 함께 조회</label>
                         </div>
-                        <span>
-                            {{ t('onair.fromPrice') }}
-                            <strong>
-                                {{ money(destination.price) }}
-                                <small>KRW~</small>
-                            </strong>
-                        </span>
+                        <div class="korean-calendar-panel__months">
+                            <section v-for="month in calendarMonths" :key="month.key">
+                                <h3>{{ month.year }}년 {{ month.month + 1 }}월</h3>
+                                <div class="korean-calendar-panel__week"><span v-for="day in weekDays" :key="day">{{ day
+                                        }}</span></div>
+                                <div class="korean-calendar-panel__days">
+                                    <button v-for="(day, index) in month.days" :key="`${month.key}-${index}`"
+                                        type="button" :disabled="!day || day < dateAfter(0)"
+                                        :aria-label="day ? fullDate(day) : undefined"
+                                        :aria-pressed="day ? day === form.departure || day === form.returning : undefined"
+                                        :class="{ 'is-selected': day === form.departure || day === form.returning, 'is-range': inRange(day) }"
+                                        @click="day && selectDate(day)">{{ day ? Number(day.slice(-2)) : '' }}</button>
+                                </div>
+                            </section>
+                        </div>
+                        <footer>키보드 이용방법 <span aria-hidden="true">?</span></footer>
                     </div>
-                </button>
+                    <div v-if="activePanel === 'travelers'" id="passenger-search-panel"
+                        class="korean-search-panel korean-passenger-panel" role="dialog" aria-modal="false"
+                        aria-labelledby="passenger-search-title">
+                        <header>
+                            <h2 id="passenger-search-title">승객 선택</h2>
+                            <button type="button" data-panel-close aria-label="승객 선택 닫기"
+                                @click="closePanel()">×</button>
+                        </header>
+                        <div class="korean-passenger-panel__counts">
+                            <div>
+                                <strong>성인 <small>만 12세 이상</small></strong>
+                                <span><button type="button" aria-label="성인 인원 감소" :disabled="form.adults <= 1"
+                                        @click="changeAdults(-1)">−</button><b>{{ form.adults }}</b><button
+                                        type="button" aria-label="성인 인원 증가" :disabled="form.adults >= 2"
+                                        @click="changeAdults(1)">＋</button></span>
+                            </div>
+                            <div><strong>소아 <small>만 2~11세</small></strong><span><button type="button"
+                                        disabled>−</button><b>0</b><button type="button" disabled>＋</button></span>
+                            </div>
+                            <div><strong>유아 <small>만 2세 미만</small></strong><span><button type="button"
+                                        disabled>−</button><b>0</b><button type="button" disabled>＋</button></span>
+                            </div>
+                        </div>
+                        <button type="button" class="korean-passenger-panel__age">나이계산기 <span
+                                aria-hidden="true">⌄</span></button>
+                        <div class="korean-passenger-panel__notice">
+                            <strong>소아/유아 및 만 14세 미만 승객 안내</strong>
+                            <ul>
+                                <li>소아는 첫 번째 항공편 출발일 기준 만 2세 이상 만 12세 미만입니다.</li>
+                                <li>유아는 첫 번째 항공편 출발일 기준 만 2세 미만이며 보호자와 함께 예약해야 합니다.</li>
+                            </ul>
+                            <strong>구매와 동시승급 진행 시 유의사항</strong>
+                            <ul>
+                                <li>본 화면의 승객 정보는 안내용 TEMP 데이터이며 실제 예약이 발생하지 않습니다.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div v-if="activePanel === 'class'" id="class-search-panel"
+                        class="korean-search-panel korean-class-panel" role="dialog" aria-modal="false"
+                        aria-labelledby="class-search-title">
+                        <header>
+                            <h2 id="class-search-title">좌석 등급 선택</h2>
+                            <button type="button" data-panel-close aria-label="좌석 등급 선택 닫기"
+                                @click="closePanel()">×</button>
+                        </header>
+                        <div class="korean-class-panel__options">
+                            <button v-for="item in cabinClasses" :key="item.value" type="button"
+                                :class="{ 'is-active': form.cabin === item.value }"
+                                :aria-pressed="form.cabin === item.value" @click="selectCabinClass(item.value)">{{
+                                    item.label }}</button>
+                        </div>
+                        <label class="korean-class-panel__upgrade">
+                            <span>마일리지로 좌석 승급을 하시겠습니까?</span>
+                            <input v-model="upgradeWithMiles" type="checkbox" />
+                        </label>
+                    </div>
+                    <p class="sr-only" aria-live="polite">{{ panelAnnouncement }}</p>
+                    <p v-if="error" id="search-error" class="airline__error" role="alert" tabindex="-1">{{
+                        t(`onair.${error}`) }}</p>
+                </form>
+            </section>
+        </div>
+        <section class="airline-home-banner"
+            :style="{ '--onair-banner-bg': `url(&quot;${referenceAsset('main_banner_faq_pc_bg.jpg')}&quot;)` }">
+            <div>
+                <strong>대한항공과 아시아나항공의 통합 정보를 한 눈에</strong>
+                <span>자주 묻는 질문과 주요 안내를 확인해 보세요.</span>
+                <NuxtLink to="/travel-guide">자세히 보기</NuxtLink>
+            </div>
+            <img :src="referenceAsset('main_banner_faq_pc_object.png')" alt="" />
+        </section>
+        <section class="airline-promotions" aria-labelledby="promotion-title">
+            <h2 id="promotion-title" class="sr-only">서비스 안내</h2>
+            <div class="airline-promotions__scroller">
+                <NuxtLink v-for="promotion in promotions" :key="promotion.title" :to="promotion.to"
+                    class="airline-promotion">
+                    <img :src="referenceAsset(promotion.image)" alt="" />
+                    <strong>{{ promotion.title }}</strong>
+                </NuxtLink>
             </div>
         </section>
         <section class="airline-home-notice" aria-labelledby="home-notice-title">
@@ -262,9 +247,8 @@
                 </ul>
             </div>
             <NuxtLink to="/my-page" class="airline-home-notice__app">
-                <span>대한항공 My 앱</span>
-                <small>내 손안의 여행 큐레이터</small>
-                <i aria-hidden="true">KOREAN AIR</i>
+                <div><span>대한항공 My 앱</span><small>내 손안의 여행 큐레이터</small></div>
+                <img :src="referenceAsset('A_PC_NEW_CI_ko.png')" alt="" />
             </NuxtLink>
         </section>
         <section class="airline-experience" aria-labelledby="experience-title">
@@ -272,26 +256,23 @@
                 <h2 id="experience-title">여행의 완성을 위한 경험</h2>
                 <div>
                     <NuxtLink v-for="item in experiences" :key="item.label" :to="item.to">
-                        <span aria-hidden="true">{{ item.icon }}</span>
+                        <img :src="referenceAsset(item.image)" alt="" />
                         <strong>{{ item.label }}</strong>
                     </NuxtLink>
                 </div>
             </div>
         </section>
-        <div class="airline-home__note">
-            <span aria-hidden="true">✳</span>
-            <p>{{ t('onair.demoIntro') }}</p>
-            <span>DESIGNED FOR THE JOURNEY.</span>
-        </div>
     </div>
 </template>
 
 <script setup lang="ts">
 import { useOnairStore } from '~/stores/onair';
-import { airport, airports, dateAfter, money } from '~/utils/onair';
+import { airport, airports, dateAfter } from '~/utils/onair';
 import type { AirportCode, CabinClass } from '~/types/onair';
 
 definePageMeta({ layout: 'airline' });
+const runtimeConfig = useRuntimeConfig();
+const referenceAsset = (file: string) => `${runtimeConfig.app.baseURL}images/projects/onair/reference/${encodeURIComponent(file)}`;
 const store = useOnairStore();
 const { t } = useI18nText();
 const form = reactive({ ...store.draft.search });
@@ -337,32 +318,34 @@ const filteredAirports = computed(() => {
         ['ICN', 'GMP', 'CJU'],
         ['NRT'],
         ['BKK'],
-        [],
+        ['LAX'],
         ['CDG'],
         [],
     ][selectedRegion.value];
     return airports.filter((item) => codes?.includes(item.value));
 });
-const destinations = [
-    { code: 'NRT' as AirportCode, key: 'tokyo', english: 'TOKYO', price: 190000 },
-    { code: 'BKK' as AirportCode, key: 'bangkok', english: 'BANGKOK', price: 330000 },
-    { code: 'CDG' as AirportCode, key: 'paris', english: 'PARIS', price: 740000 },
+const promotions = [
+    { title: '통합 후 마일리지 제도, 미리 확인해 보세요', image: '260915_mileage_Main_banner_814x460.jpg', to: '/my-page' },
+    { title: '지상만큼 빠른 초고속 스타링크 와이파이를 무료로 경험하세요', image: 'Starlink_Main_banner_814x460.jpg', to: '/travel-guide' },
+    { title: '대한항공 기프트카드로 여행을 선물하세요', image: 'giftcard-autumn.jpg', to: '/payment' },
+    { title: '1천원당 최대 5마일 적립에 항공권 최대 20만원 할인까지', image: '(WEB_FINAL) hyundaicard_banner.jpg', to: '/payment' },
+    { title: '대한항공의 새로워진 온라인 서비스를 한눈에', image: 'card_banner_whatsnew.jpg', to: '/travel-guide' },
 ];
 const notices = [
-    { title: '항공편 운항 정보 및 여행 안내', date: '2026년 10월 31일' },
-    { title: '대한항공 주요 서비스 안내', date: '2026년 10월 30일' },
-    { title: '마일리지 서비스 확대 안내', date: '2026년 10월 29일' },
-    { title: '국제선 탑승 전 확인 사항', date: '2026년 10월 27일' },
+    { title: '일부 고객 개인정보(예약번호) 유출 안내', date: '2026년 10월 23일' },
+    { title: '대한항공-아시아나항공 통합에 따른 항공편명 변경 및 항공권 예약정보 이관', date: '2026년 09월 14일' },
+    { title: '대한항공 중앙매표소 이전', date: '2026년 10월 30일' },
+    { title: '캐시 앤 마일즈 서비스 확대', date: '2026년 10월 29일' },
 ];
 const experiences = [
-    { label: '이벤트', icon: '◇', to: '/travel-guide' },
-    { label: '대한항공카드', icon: '▭', to: '/payment' },
-    { label: '기프트카드', icon: '▱', to: '/payment' },
-    { label: '호텔', icon: '▥', to: '/travel-guide' },
-    { label: '렌터카', icon: '▰', to: '/travel-guide' },
-    { label: '기내 면세점', icon: '⌑', to: '/travel-guide' },
-    { label: '여행자 보험', icon: '♢', to: '/travel-guide' },
-    { label: '여행 상품', icon: '□', to: '/travel-guide' },
+    { label: '이벤트', image: 'gift.png', to: '/travel-guide' },
+    { label: '대한항공카드', image: 'credit-card.png', to: '/payment' },
+    { label: '기프트카드', image: 'gift-card.png', to: '/payment' },
+    { label: '호텔', image: 'hotel.png', to: '/travel-guide' },
+    { label: '렌터카', image: 'car.png', to: '/travel-guide' },
+    { label: '기내 면세점', image: 'inflight-duty-free.png', to: '/travel-guide' },
+    { label: '여행자 보험', image: 'travel-insurance.png', to: '/travel-guide' },
+    { label: '여행 상품', image: 'travel-packages.png', to: '/travel-guide' },
 ];
 function swap() {
     [form.from, form.to] = [form.to, form.from];
@@ -426,15 +409,6 @@ function inRange(value: string | null) {
 function changeAdults(amount: number) {
     form.adults = Math.min(2, Math.max(1, form.adults + amount));
     panelAnnouncement.value = `성인 ${form.adults}명으로 변경되었습니다.`;
-}
-function chooseDestination(code: AirportCode) {
-    form.from = 'ICN';
-    form.to = code;
-    document.getElementById('departure-date')?.focus();
-    document.querySelector('.airline-search')?.scrollIntoView({
-        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
-        block: 'center',
-    });
 }
 async function submit() {
     store.paymentMethod = bookingMode.value === 'miles' ? 'miles' : 'card';

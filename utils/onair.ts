@@ -8,6 +8,7 @@ export const airports = [
     { value: 'NRT', label: '도쿄 · NRT', city: '도쿄', name: '나리타국제공항', offset: 9, zone: 'JST' },
     { value: 'BKK', label: '방콕 · BKK', city: '방콕', name: '수완나품공항', offset: 7, zone: 'ICT' },
     { value: 'CDG', label: '파리 · CDG', city: '파리', name: '샤를드골공항', offset: 1, zone: 'DEMO UTC+1' },
+    { value: 'LAX', label: '로스앤젤레스 · LAX', city: '로스앤젤레스', name: '로스앤젤레스국제공항', offset: -8, zone: 'DEMO UTC-8' },
 ];
 export const airport = (code: AirportCode) => airports.find((item) => item.value === code)!;
 export const money = (value: number) => new Intl.NumberFormat('ko-KR').format(value);
@@ -56,7 +57,8 @@ export function flightsFor(search: Search, segment: SegmentId, fare: FareId = 'l
         NRT: { price: 148000, tax: 42000, miles: 15000, duration: from === 'ICN' ? 150 : 160, earned: 750, no: 101 },
         BKK: { price: 268000, tax: 62000, miles: 25000, duration: from === 'ICN' ? 380 : 340, earned: 1800, no: 201 },
         CDG: { price: 628000, tax: 112000, miles: 40000, duration: from === 'ICN' ? 870 : 765, earned: 5500, no: 301 },
-    }[route as 'CJU' | 'NRT' | 'BKK' | 'CDG'];
+        LAX: { price: 614400, tax: 186000, miles: 35000, duration: from === 'ICN' ? 660 : 780, earned: 5980, no: 17 },
+    }[route as 'CJU' | 'NRT' | 'BKK' | 'CDG' | 'LAX'];
     if (!data || !validDate(date)) return [];
     const cabin = search.cabin || 'economy';
     const cabinSurcharge = {
@@ -64,33 +66,57 @@ export function flightsFor(search: Search, segment: SegmentId, fare: FareId = 'l
         prestige: Math.max(Math.round((data.price * 1.9) / 1000) * 1000, 240000),
         first: Math.max(Math.round((data.price * 5.8) / 1000) * 1000, 820000),
     }[cabin];
-    const fareSurcharge = {
-        economy: { light: 0, standard: 35000, flex: 85000 },
-        prestige: { light: 0, standard: 170000, flex: 350000 },
-        first: { light: 0, standard: 280000, flex: 520000 },
-    }[cabin][fare];
-    const departures = route === 'CJU' ? ['06:35', '07:05', '07:10', '07:20', '08:20', '08:55', '09:25'] : ['09:10', '14:30', '21:45'];
+    const fareSurcharge =
+        route === 'LAX' && cabin === 'economy'
+            ? { light: 0, standard: 0, flex: 1000000 }[fare]
+            : {
+                  economy: { light: 0, standard: 35000, flex: 85000 },
+                  prestige: { light: 0, standard: 170000, flex: 350000 },
+                  first: { light: 0, standard: 280000, flex: 520000 },
+              }[cabin][fare];
+    const dateSurcharge = route === 'LAX' ? { '2026-12-12': 75000, '2026-12-13': 75000, '2026-12-15': 300000 }[date] || 0 : 0;
+    const departures =
+        route === 'CJU'
+            ? ['06:35', '07:05', '07:10', '07:20', '08:20', '08:55', '09:25']
+            : route === 'LAX'
+              ? ['14:30', '19:40']
+              : ['09:10', '14:30', '21:45'];
     return departures.map((departure, index) => {
+        const duration = route === 'LAX' && index === 1 ? data.duration + 5 : data.duration;
         const departureUtc = Date.parse(`${date}T${departure}:00Z`) - airport(from).offset * 3600000;
-        const arrival = new Date(departureUtc + (data.duration + airport(to).offset * 60) * 60000).toISOString();
+        const arrival = new Date(departureUtc + (duration + airport(to).offset * 60) * 60000).toISOString();
         return {
             id: `${segment}-${date}-${index}`,
             segment,
-            number: `KE${data.no + index * 2 + (['ICN', 'GMP'].includes(from) ? 0 : 1)}`,
+            number:
+                route === 'LAX'
+                    ? `KE${([17, 11][index] || 17) + (['ICN', 'GMP'].includes(from) ? 0 : 1)}`
+                    : `KE${data.no + index * 2 + (['ICN', 'GMP'].includes(from) ? 0 : 1)}`,
             from,
             to,
             date,
             departure,
             arrival: arrival.slice(11, 16),
             arrivalDate: arrival.slice(0, 10),
-            duration: data.duration,
+            duration,
             aircraft:
-                cabin === 'first' ? 'B747-8i' : cabin === 'prestige' ? 'B787-9' : route === 'CDG' ? 'B787-9' : route === 'CJU' ? 'A220-300' : 'A321',
+                cabin === 'first'
+                    ? 'B747-8i'
+                    : cabin === 'prestige'
+                      ? 'B787-9'
+                      : route === 'LAX'
+                        ? 'A380-800'
+                        : route === 'CDG'
+                          ? 'B787-9'
+                          : route === 'CJU'
+                            ? 'A220-300'
+                            : 'A321',
             cabin,
             fare,
             price:
                 data.price +
-                (route === 'CJU' ? ([4000, 4000, 4000, 0, 0, 64000, 64000][index] ?? 0) : index * 17000) +
+                dateSurcharge +
+                (route === 'CJU' ? ([4000, 4000, 4000, 0, 0, 64000, 64000][index] ?? 0) : route === 'LAX' ? 0 : index * 17000) +
                 cabinSurcharge +
                 fareSurcharge,
             tax: data.tax,
@@ -103,12 +129,14 @@ export function flightsFor(search: Search, segment: SegmentId, fare: FareId = 'l
 export function seatLetters(flight: Flight) {
     if (flight.cabin === 'first') return ['A', 'J'];
     if (flight.cabin === 'prestige') return ['A', 'B', 'D', 'E', 'H', 'J'];
+    if (flight.aircraft === 'A380-800') return ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'J', 'K'];
     if (flight.aircraft === 'A220-300') return ['A', 'B', 'D', 'E', 'F'];
     return flight.aircraft === 'A321' ? ['A', 'B', 'C', 'D', 'E', 'F'] : ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'J'];
 }
 export function seatBlocked(flight: Flight, seat: string) {
     const row = Number(seat.slice(0, -1));
-    const minRow = flight.cabin === 'first' ? 1 : flight.cabin === 'prestige' ? 7 : ['A220-300', 'B787-9'].includes(flight.aircraft) ? 28 : 1;
+    const minRow =
+        flight.cabin === 'first' ? 1 : flight.cabin === 'prestige' ? 7 : ['A220-300', 'A380-800', 'B787-9'].includes(flight.aircraft) ? 28 : 1;
     const maxRow =
         flight.cabin === 'first'
             ? 3
@@ -116,9 +144,11 @@ export function seatBlocked(flight: Flight, seat: string) {
               ? 11
               : flight.aircraft === 'A220-300'
                 ? 55
-                : flight.aircraft === 'B787-9'
-                  ? 61
-                  : 20;
+                : flight.aircraft === 'A380-800'
+                  ? 59
+                  : flight.aircraft === 'B787-9'
+                    ? 61
+                    : 20;
     if (!seatLetters(flight).includes(seat.slice(-1)) || row < minRow || row > maxRow) return 'unavailable';
     if (flight.cabin === 'first') return row === 1 && seat.endsWith('J') ? 'occupied' : '';
     if (flight.cabin === 'prestige') return row === 10 && seat.endsWith('J') ? 'occupied' : '';

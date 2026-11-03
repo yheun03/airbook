@@ -1,4 +1,4 @@
-export type AirportCode = 'ICN' | 'GMP' | 'CJU' | 'NRT' | 'BKK' | 'CDG';
+export type AirportCode = 'ICN' | 'GMP' | 'CJU' | 'NRT' | 'BKK' | 'CDG' | 'LAX';
 export type SegmentId = 'outbound' | 'inbound';
 export type FareId = 'light' | 'standard' | 'flex';
 export type CabinClass = 'economy' | 'prestige' | 'first';
@@ -24,7 +24,7 @@ export type Flight = {
     arrival: string;
     arrivalDate: string;
     duration: number;
-    aircraft: 'A220-300' | 'A321' | 'B787-9' | 'B747-8i';
+    aircraft: 'A220-300' | 'A321' | 'A380-800' | 'B787-9' | 'B747-8i';
     cabin: CabinClass;
     fare: FareId;
     price: number;

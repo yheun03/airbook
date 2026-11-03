@@ -486,7 +486,6 @@ body:has(.airline) {
         color: var(--onair-muted);
     }
 }
-
 .airline-page {
     padding: 38px 0 90px;
 
@@ -4511,9 +4510,213 @@ body:has(.airline) .app-modal {
     }
 }
 
-@page {
-    size: A4 portrait;
-    margin: 14mm;
+// 첨부 저장본: 항공편 선택
+.airline-page--flights {
+    max-width: 1180px;
+
+    >.airline__columns {
+        display: block;
+
+        >.airline-summary {
+            display: none;
+        }
+    }
+
+    .airline-flight-page-title {
+        margin: 20px 0 4px;
+        color: #051766;
+        font-size: 32px;
+        font-weight: 700;
+    }
+
+    .airline__toolbar:first-of-type {
+        min-height: 48px;
+        padding: 0;
+
+        strong {
+            font-size: 18px;
+        }
+    }
+
+    .korean-date-strip {
+        grid-template-columns: 44px repeat(15, minmax(68px, 1fr)) 44px;
+        border-color: #d9d9d9;
+        border-radius: 0;
+
+        button {
+            min-height: 96px;
+            padding: 16px 4px;
+            color: #051766;
+            font-size: 14px;
+
+            strong {
+                margin-top: 3px;
+                color: #051766;
+                font-size: 13px;
+                font-weight: 400;
+            }
+
+            &.is-current {
+                background: #eef8fd;
+                box-shadow: inset 0 -4px 0 #051766;
+                font-size: 16px;
+            }
+        }
+    }
+
+    .korean-cabin-tabs {
+        margin-top: 32px;
+
+        .app-tabs__list {
+            justify-content: flex-start;
+        }
+
+        .app-tabs__tab {
+            min-width: 180px;
+            min-height: 56px;
+            font-size: 18px;
+        }
+    }
+
+    .airline__flight-toolbar {
+        justify-content: flex-end;
+        min-height: 64px;
+    }
+
+    .korean-flight-filters {
+        display: flex;
+        gap: 8px;
+
+        button {
+            min-height: 40px;
+            padding: 0 18px;
+            border: 1px solid #d9d9d9;
+            border-radius: 20px;
+            background: #fff;
+            color: #051766;
+            font: inherit;
+            cursor: pointer;
+
+            &.is-current {
+                border-color: #051766;
+                font-weight: 700;
+            }
+        }
+    }
+
+    .airline-flight {
+        min-height: 196px;
+        padding: 0;
+        overflow: hidden;
+        border: 1px solid #d9d9d9;
+        border-radius: 16px;
+        background: #fff;
+
+        &.is-lowest {
+            border-left: 1px solid #d9d9d9;
+        }
+
+        &__header {
+            min-height: 48px;
+            padding: 0 24px;
+            border-bottom: 1px solid #eee;
+        }
+
+        &__schedule {
+            grid-template-columns: 150px 180px 150px;
+            width: 540px;
+            padding: 30px 32px;
+
+            >div>strong {
+                font-size: 28px;
+            }
+        }
+
+        &__price,
+        >.airline__muted {
+            display: none;
+        }
+
+        &__fares {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(220px, 1fr));
+            gap: 2px;
+            min-height: 146px;
+            margin: -146px 0 0 540px;
+            padding: 0;
+            border-top: 0;
+            background: #f4f5f7;
+
+            .app-button {
+                min-height: 146px;
+                border: 0;
+                border-left: 1px solid #d9d9d9;
+                border-radius: 0;
+                background: #fff;
+            }
+
+            .app-button__label {
+                gap: 10px;
+
+                .korean-fare-name {
+                    color: #051766;
+                    font-size: 16px;
+                }
+
+                strong {
+                    color: #051766;
+                    font-size: 22px;
+                }
+            }
+        }
+    }
+
+    .airline-flight-total {
+        position: sticky;
+        z-index: 30;
+        bottom: 0;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 32px;
+        min-height: 88px;
+        margin-top: 32px;
+        padding: 16px 24px;
+        border-top: 1px solid #d9d9d9;
+        background: #fff;
+        box-shadow: 0 -8px 18px #0000000d;
+
+        >span {
+            margin-right: auto;
+            font-size: 16px;
+        }
+
+        >strong {
+            font-size: 24px;
+
+            small {
+                font-size: 16px;
+            }
+        }
+
+        .app-button {
+            min-width: 150px;
+        }
+    }
+}
+
+@media (max-width: 1059px) {
+    .airline-page--flights {
+        .korean-date-strip {
+            grid-template-columns: 40px repeat(15, 92px) 40px;
+            overflow-x: auto;
+        }
+
+        .airline-flight__fares {
+            margin: 0;
+            min-height: auto;
+        }
+    }
 }
 
 // 대한항공 예약 화면 레퍼런스 정렬
@@ -5013,3 +5216,2632 @@ body:has(.airline) .app-modal {
         }
     }
 }
+
+// 제공된 대한항공 저장 HTML(KDS)의 컬러·간격·카드 스타일을 적용한 최종 테마입니다.
+@font-face {
+    font-family: 'KoreanAir Sans KR';
+    font-style: normal;
+    font-weight: 300;
+    src: local('KoreanAirSansKR_W_Lt'), url('https://wwwimage.koreanair.com/font/woff2/KoreanAirSansKR/KoreanAirSansKR_W_Lt.woff2') format('woff2');
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'KoreanAir Sans KR';
+    font-style: normal;
+    font-weight: 400;
+    src: local('KoreanAirSansKR_W_Rg'), url('https://wwwimage.koreanair.com/font/woff2/KoreanAirSansKR/KoreanAirSansKR_W_Rg.woff2') format('woff2');
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'KoreanAir Sans KR';
+    font-style: normal;
+    font-weight: 700;
+    src: local('KoreanAirSansKR_W_Bd'), url('https://wwwimage.koreanair.com/font/woff2/KoreanAirSansKR/KoreanAirSansKR_W_Bd.woff2') format('woff2');
+    font-display: swap;
+}
+
+:root {
+    --onair-ink: #051766;
+    --onair-muted: #5e5e5e;
+    --onair-line: #d9d9d9;
+    --onair-line-strong: #a4a4a4;
+    --onair-soft: #f0f7ff;
+    --onair-blue: #051766;
+    --onair-cta: #0064de;
+    --onair-sky: #72c7e7;
+    --onair-pale: #dff4fc;
+}
+
+body:has(.airline),
+.airline,
+.airline button,
+.airline input,
+.airline select,
+.airline textarea {
+    font-family: 'KoreanAir Sans KR', 'Malgun Gothic', sans-serif;
+}
+
+.airline {
+    color: var(--onair-ink);
+    font-size: 16px;
+
+    :focus-visible {
+        outline: 2px solid var(--onair-blue);
+        outline-offset: 3px;
+    }
+
+    &__header {
+        min-height: 104px;
+        padding: 0 max(32px, calc((100% - 1280px) / 2));
+        border-color: #e7eaf0;
+    }
+
+    &__brand {
+        gap: 0;
+        color: var(--onair-blue);
+    }
+
+    &__nav {
+        gap: 48px;
+
+        a {
+            font-size: 18px;
+            font-weight: 700;
+
+            &.is-current::after,
+            &.router-link-exact-active::after {
+                height: 4px;
+            }
+        }
+    }
+
+    &__header-tools {
+        grid-template-columns: auto auto;
+        gap: 8px 12px;
+    }
+
+    &__utility {
+        color: #444;
+        font-size: 13px;
+    }
+
+    &__site-search {
+        min-width: auto;
+        width: 44px;
+        height: 44px;
+        padding: 10px;
+        border: 0;
+        color: var(--onair-blue);
+
+        >span {
+            overflow: hidden;
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            clip-path: inset(50%);
+        }
+    }
+
+    &__main {
+        max-width: 1280px;
+        padding-inline: 32px;
+    }
+
+    &__footer {
+        padding-inline: max(32px, calc((100% - 1280px) / 2));
+        background: #f7f7f7;
+        font-size: 13px;
+    }
+}
+
+.onair-icon {
+    display: inline-block;
+    flex: 0 0 auto;
+    width: 24px;
+    height: 24px;
+    color: currentColor;
+    vertical-align: middle;
+}
+
+.onair-brand-logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--onair-blue);
+    white-space: nowrap;
+
+    img {
+        display: block;
+        width: 205px;
+        height: 40px;
+    }
+
+    img.onair-brand-logo__skyteam {
+        width: 38px;
+        height: 40px;
+    }
+}
+
+.airline__site-search .onair-icon {
+    width: 24px;
+    height: 24px;
+}
+
+.airline-home {
+    .airline-hero {
+        min-height: 388px;
+        margin-inline: calc(50% - 50vw);
+        background:
+            radial-gradient(ellipse at 72% 30%, #f6d6e3 0 10%, transparent 28%),
+            linear-gradient(135deg, #9dddf2 0%, #e9f8fd 52%, #9bdcf3 100%);
+    }
+
+    .airline-search {
+        width: min(100%, 1280px);
+        margin-top: -302px;
+        padding: 0 32px 32px;
+        border-radius: 16px;
+        box-shadow: 0 10px 15px -3px #0000001a, 0 -4px 6px -2px #0000000d;
+
+        &__quick-nav {
+            min-height: 56px;
+            margin: 0 -32px 32px;
+            border-radius: 16px 16px 0 0;
+            background: #ffffff66;
+
+            a {
+                gap: 12px;
+                padding: 12px 20px;
+                color: var(--onair-blue);
+                font-size: 16px;
+
+                &.is-current {
+                    border-radius: 16px 16px 0 0;
+                    background: #fff;
+                    font-weight: 700;
+                }
+
+                .onair-icon {
+                    width: 28px;
+                    height: 28px;
+                }
+            }
+        }
+
+        &__top {
+            min-height: 48px;
+            padding-bottom: 16px;
+        }
+
+        &__fields {
+            grid-template-columns: 1.1fr 48px 1.1fr 1.45fr 1fr 1fr 128px;
+        }
+
+        &__submit.app-button {
+            min-height: 56px;
+            border-color: var(--onair-cta);
+            border-radius: 8px;
+            background: var(--onair-cta);
+        }
+    }
+}
+
+.korean-search-field {
+    height: 72px;
+    border-right-color: #d9d9d9;
+    color: var(--onair-blue);
+
+    >span,
+    >small {
+        color: #5e5e5e;
+    }
+
+    >strong {
+        font-size: 20px;
+    }
+}
+
+.korean-airport-panel__body .onair-icon {
+    width: 18px;
+    height: 18px;
+    margin-right: 6px;
+}
+
+.airline-home-banner {
+    min-height: 168px;
+    overflow: hidden;
+    grid-template-columns: 1fr 320px;
+    margin-top: 64px;
+    padding: 0 32px 0 48px;
+    border: 0;
+    border-radius: 16px;
+    background: linear-gradient(100deg, #dff4fc, #b8e7f7);
+    text-align: left;
+
+    >div {
+        display: grid;
+        justify-items: start;
+        gap: 8px;
+    }
+
+    strong {
+        font-size: 23px;
+    }
+
+    span {
+        color: #444;
+        font-size: 15px;
+    }
+
+    a {
+        margin-top: 8px;
+        padding: 8px 16px;
+        border: 1px solid var(--onair-blue);
+        border-radius: 6px;
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    img {
+        align-self: end;
+        width: 100%;
+        max-height: 168px;
+        object-fit: contain;
+        object-position: right bottom;
+    }
+}
+
+.airline-promotions {
+    margin-top: 72px;
+
+    &__scroller {
+        display: grid;
+        grid-auto-columns: minmax(330px, 1fr);
+        grid-auto-flow: column;
+        gap: 24px;
+        overflow-x: auto;
+        padding: 4px 4px 24px;
+        scroll-snap-type: x mandatory;
+    }
+}
+
+.airline-promotion {
+    overflow: hidden;
+    display: grid;
+    align-content: start;
+    border: 1px solid #e7eaf0;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 6px 16px #05176612;
+    scroll-snap-align: start;
+
+    img {
+        width: 100%;
+        aspect-ratio: 814 / 460;
+        object-fit: cover;
+    }
+
+    strong {
+        min-height: 78px;
+        padding: 20px 24px;
+        color: var(--onair-blue);
+        font-size: 17px;
+        line-height: 1.5;
+    }
+
+    &:hover strong {
+        text-decoration: underline;
+        text-underline-offset: 4px;
+    }
+}
+
+.airline-home-notice {
+    margin-top: 64px;
+    padding-block: 56px;
+
+    &__app {
+        overflow: hidden;
+        min-height: 228px;
+        padding: 32px;
+        display: grid;
+        grid-template-columns: 1fr 180px;
+        align-items: center;
+        border-radius: 16px;
+        background: #07182c;
+
+        >div {
+            display: grid;
+            gap: 8px;
+        }
+
+        span {
+            color: #fff;
+            font-size: 23px;
+            font-weight: 700;
+        }
+
+        small {
+            color: #dff4fc;
+            font-size: 15px;
+        }
+
+        img {
+            align-self: end;
+            width: 180px;
+            margin-bottom: -74px;
+        }
+    }
+}
+
+.airline-experience {
+    >div>div {
+        grid-template-columns: repeat(8, minmax(0, 1fr));
+    }
+
+    a {
+        min-height: 130px;
+        padding: 16px 8px;
+        gap: 8px;
+        border-radius: 12px;
+
+        img {
+            width: 64px;
+            height: 64px;
+            object-fit: contain;
+        }
+
+        strong {
+            font-size: 14px;
+        }
+    }
+}
+
+.airline-page {
+    color: var(--onair-blue);
+
+    &__heading h1 {
+        font-size: 32px;
+    }
+}
+
+.airline__panel,
+.airline-flight,
+.airline-summary {
+    border-color: #d9d9d9;
+    border-radius: 16px;
+}
+
+.airline .app-button--fill.app-button--primary {
+    border-color: var(--onair-cta);
+    background: var(--onair-cta);
+}
+
+@media (max-width: 1059px) {
+    .airline {
+        &__header {
+            min-height: 64px;
+            padding: 0 20px;
+        }
+
+        &__nav,
+        &__utility {
+            display: none;
+        }
+
+        &__header-tools {
+            display: flex;
+        }
+
+        &__main {
+            padding-inline: 20px;
+        }
+    }
+
+    .onair-brand-logo {
+        img {
+            width: 164px;
+            height: 32px;
+        }
+
+        img.onair-brand-logo__skyteam {
+            width: 30px;
+            height: 32px;
+        }
+    }
+
+    .airline-home {
+        .airline-hero {
+            min-height: 300px;
+        }
+
+        .airline-search {
+            margin-top: -244px;
+        }
+    }
+
+    .airline-experience>div>div {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 767px) {
+    .airline-home {
+        .airline-search {
+            margin-top: -228px;
+            padding: 0 18px 22px;
+
+            &__quick-nav {
+                overflow-x: auto;
+                justify-content: flex-start;
+                margin: 0 -18px 22px;
+                border-radius: 12px 12px 0 0;
+
+                a {
+                    flex: 0 0 auto;
+                    min-width: 130px;
+                    padding-inline: 14px;
+                }
+            }
+        }
+    }
+
+    .airline-home-banner {
+        min-height: 260px;
+        grid-template-columns: 1fr;
+        padding: 28px 24px 0;
+
+        img {
+            width: 240px;
+            justify-self: end;
+        }
+    }
+
+    .airline-promotions__scroller {
+        grid-auto-columns: 84%;
+    }
+
+    .airline-home-notice__app {
+        grid-template-columns: 1fr 120px;
+
+        img {
+            width: 140px;
+            margin-bottom: -70px;
+        }
+    }
+
+    .airline-experience>div>div {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+// 첨부 저장본: 초과 수하물
+body:has(.airline-page--baggage) {
+    .airline__header,
+    .airline__lnb,
+    .airline__route-strip,
+    .airline__steps,
+    .airline__footer {
+        display: none;
+    }
+
+    .airline__main {
+        max-width: none;
+        padding: 0;
+        background: #f1f2f3;
+    }
+}
+
+.airline-page--baggage {
+    width: min(100%, 1180px);
+    margin: 0 auto;
+    padding: 0 20px 64px;
+
+    .airline-addon-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 80px;
+        margin: 0 calc(50% - 50vw) 32px;
+        padding: 0 max(20px, calc((100vw - 1180px) / 2));
+        background: #051766;
+        color: #fff;
+
+        h1 {
+            font-size: 24px;
+        }
+
+        .app-button {
+            color: #fff;
+        }
+    }
+}
+
+.airline-baggage-purchase {
+    display: grid;
+    gap: 20px;
+}
+
+.airline-baggage-journey {
+    overflow: hidden;
+    border: 1px solid #d9d9d9;
+    border-radius: 12px;
+    background: #fff;
+
+    &__heading {
+        width: 100%;
+        min-height: 84px;
+        padding: 18px 28px;
+        display: flex;
+        align-items: center;
+        gap: 26px;
+        border: 0;
+        background: #fff;
+        color: #051766;
+        font: inherit;
+        text-align: left;
+        cursor: pointer;
+
+        >span {
+            min-width: 100px;
+            font-weight: 700;
+        }
+
+        strong {
+            display: grid;
+            gap: 4px;
+            font-size: 22px;
+
+            small {
+                color: #5e5e5e;
+                font-size: 12px;
+                font-weight: 400;
+            }
+        }
+
+        b {
+            margin-left: auto;
+            font-size: 20px;
+        }
+    }
+
+    &__content {
+        border-top: 1px solid #d9d9d9;
+    }
+}
+
+.airline-baggage-flight {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 20px;
+    padding: 28px;
+    background: #f7f8fa;
+
+    >div {
+        display: grid;
+        align-content: start;
+        gap: 5px;
+
+        span,
+        small {
+            color: #5e5e5e;
+            font-size: 12px;
+        }
+
+        strong {
+            font-size: 15px;
+        }
+    }
+}
+
+.airline-baggage-passenger {
+    padding: 28px;
+
+    >label {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding-bottom: 22px;
+        border-bottom: 1px solid #eee;
+
+        input {
+            width: 20px;
+            height: 20px;
+            accent-color: #051766;
+        }
+
+        span {
+            margin-left: auto;
+            color: #5e5e5e;
+            font-size: 13px;
+        }
+    }
+}
+
+.airline-baggage-allowance {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 48px;
+    padding-top: 24px;
+
+    section {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 8px;
+        align-items: center;
+
+        h2 {
+            grid-column: 1 / -1;
+            font-size: 18px;
+        }
+
+        span {
+            color: #5e5e5e;
+            font-size: 13px;
+        }
+    }
+}
+
+.airline-baggage-counter {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+
+    button {
+        width: 36px;
+        height: 36px;
+        border: 1px solid #d9d9d9;
+        border-radius: 50%;
+        background: #fff;
+        color: #051766;
+        font-size: 20px;
+        cursor: pointer;
+
+        &:disabled {
+            color: #bbb;
+            cursor: default;
+        }
+    }
+}
+
+.airline-baggage-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 16px;
+    padding-top: 16px;
+
+    >.app-button:first-child {
+        margin-right: auto;
+    }
+
+    >div {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+}
+
+@media (max-width: 767px) {
+    .airline-baggage-journey__heading {
+        flex-wrap: wrap;
+        gap: 14px;
+    }
+
+    .airline-baggage-flight {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .airline-baggage-allowance {
+        grid-template-columns: 1fr;
+    }
+
+    .airline-baggage-actions {
+        flex-wrap: wrap;
+
+        >div {
+            order: -1;
+            width: 100%;
+            justify-content: flex-end;
+        }
+    }
+}
+
+// 대한항공 메인 페이지의 실제 데스크톱 규격을 기준으로 맞춘 홈 화면입니다.
+.airline:has(.airline-home) {
+    .airline__header {
+        min-height: 120px;
+        padding-inline: max(20px, calc((100% - 1440px) / 2));
+    }
+
+    .airline__main {
+        max-width: none;
+        padding: 0;
+    }
+}
+
+.airline-booking-stage {
+    min-height: 416px;
+    padding: 80px 20px;
+    background: var(--onair-booking-bg) no-repeat 50% 0 / cover;
+}
+
+.airline-home .airline-search {
+    width: min(100%, 1440px);
+    min-height: 256px;
+    margin: 0 auto;
+    padding: 0;
+    border: 0;
+    border-radius: 16px;
+    background: transparent;
+    box-shadow: 0 10px 24px #0517661f;
+
+    &__quick-nav {
+        height: 56px;
+        min-height: 56px;
+        margin: 0;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        border-radius: 16px 16px 0 0;
+        border: 0;
+        background: #ffffffb8;
+
+        a {
+            position: relative;
+            gap: 12px;
+            min-height: 56px;
+            height: 56px;
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-left: 1px solid #d9d9d980;
+            color: #051766;
+            font-size: 16px;
+            font-weight: 400;
+
+            &:first-child {
+                border-left: 0;
+            }
+
+            &.is-current {
+                border-radius: 16px 16px 0 0;
+                background: #fff;
+                font-weight: 700;
+
+                &::after {
+                    content: '';
+                    position: absolute;
+                    right: 24px;
+                    bottom: 0;
+                    left: 24px;
+                    height: 3px;
+                    background: #051766;
+                }
+            }
+
+            .onair-icon {
+                width: 28px;
+                height: 28px;
+            }
+        }
+    }
+
+    &__panel {
+        min-height: 200px;
+        padding: 32px;
+        border-radius: 0 0 16px 16px;
+        background: #fff;
+    }
+
+    &__top {
+        min-height: 40px;
+        margin: 0 0 16px;
+        padding: 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border: 0;
+
+        .airline__inline {
+            gap: 12px;
+        }
+
+        >.app-choice {
+            align-items: center;
+            font-size: 14px;
+
+            .app-choice__visual {
+                width: 24px;
+                height: 24px;
+            }
+        }
+    }
+
+    &__modes {
+        min-height: 40px;
+        margin-right: 28px;
+        padding: 4px;
+        border-radius: 24px;
+        background: #f3f3f3;
+
+        button {
+            min-height: 32px;
+            padding: 5px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+
+            &.is-active {
+                background: #051766;
+                color: #fff;
+            }
+        }
+    }
+
+    &__top .app-choice--chip,
+    &__multi-city {
+        min-height: 40px;
+        padding: 8px 16px;
+        border: 1px solid #e5e5e5;
+        border-radius: 22px;
+        background: #f7f7f7;
+        color: #051766;
+        font-size: 14px;
+    }
+
+    &__top .app-choice--chip.is-checked {
+        border-color: #d9eef8;
+        background: #dff4fc;
+
+        .app-choice__label {
+            color: #051766;
+        }
+    }
+
+    &__multi-city {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+
+        span {
+            width: 18px;
+            height: 18px;
+            display: inline-grid;
+            place-items: center;
+            border: 1px solid #051766;
+            border-radius: 50%;
+            font-size: 11px;
+        }
+    }
+
+    &__fields {
+        height: 80px;
+        display: flex;
+        gap: 0;
+        border: 0;
+        border-radius: 0;
+        background: #fff;
+    }
+
+    &__fromto {
+        flex: 0 0 376px;
+        height: 80px;
+        padding-right: 17px;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 56px minmax(0, 1fr);
+        align-items: center;
+    }
+
+    &__search-inner {
+        min-width: 0;
+        flex: 1 1 auto;
+        height: 80px;
+        display: grid;
+        grid-template-columns: 327.46875px 226.640625px 226.640625px minmax(0, 1fr);
+        gap: 0;
+        align-items: stretch;
+        border-left: 1px solid #d9d9d9;
+        padding-left: 16px;
+
+        .korean-search-field--passengers,
+        .korean-search-field--class {
+            width: calc(100% - 33px);
+            margin-left: 33px;
+            position: relative;
+
+            &::before {
+                content: '';
+                position: absolute;
+                top: 4px;
+                bottom: 4px;
+                left: -17px;
+                width: 1px;
+                background: #d9d9d9;
+            }
+        }
+    }
+
+    &__swap.app-button {
+        width: 48px;
+        height: 48px;
+        min-height: 48px;
+        align-self: center;
+        justify-self: center;
+        padding: 0;
+        border: 1px solid #d9d9d9;
+        border-radius: 50%;
+        background: #fff;
+        color: #051766;
+        font-size: 24px;
+    }
+
+    &__submit.app-button {
+        width: 120px;
+        min-height: 48px;
+        height: 48px;
+        align-self: center;
+        justify-self: end;
+        padding: 0 16px;
+        border: 0;
+        border-radius: 24px;
+        background: #72c7e7;
+        color: #051766 !important;
+        font-size: 14px;
+        font-weight: 700;
+    }
+}
+
+.airline-home .korean-search-field {
+    min-width: 0;
+    height: 80px;
+    padding: 10px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 4px;
+    border: 0;
+    border-right: 1px solid #d9d9d9;
+    background: #fff;
+    color: #051766;
+    text-align: left;
+
+    >span:not(.sr-only) {
+        color: #051766;
+        font-size: 14px;
+        line-height: 1.2;
+    }
+
+    >strong {
+        width: 100%;
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: #051766;
+        font-size: 18px;
+        line-height: 1.25;
+        white-space: nowrap;
+
+        .onair-icon {
+            width: 24px;
+            height: 24px;
+        }
+
+        small {
+            overflow: hidden;
+            color: #5e5e5e;
+            font-size: 12px;
+            font-weight: 400;
+            text-overflow: ellipsis;
+        }
+    }
+
+    >small {
+        overflow: hidden;
+        width: 100%;
+        color: #5e5e5e;
+        font-size: 13px;
+        line-height: 1.3;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    &--airport {
+        border-right: 0;
+
+        >strong {
+            font-size: 28px;
+            font-weight: 400;
+        }
+    }
+
+    &--class {
+        border-right: 0;
+    }
+}
+
+.airline-home-banner {
+    width: min(calc(100% - 40px), 1440px);
+    min-height: 196px;
+    margin: 40px auto 0;
+    padding: 32px 20px;
+    grid-template-columns: minmax(0, 1fr) 420px;
+    gap: 20px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--onair-banner-bg) no-repeat 100% 0 / cover;
+
+    >div {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        text-align: center;
+    }
+
+    strong {
+        font-size: 24px;
+    }
+
+    span {
+        display: none;
+    }
+
+    a {
+        margin: 8px 0 0;
+        padding: 9px 18px;
+        border: 1px solid #051766;
+        border-radius: 20px;
+        font-size: 14px;
+        font-weight: 400;
+    }
+
+    img {
+        align-self: end;
+        justify-self: end;
+        width: 100%;
+        height: 132px;
+        object-fit: contain;
+        object-position: right bottom;
+    }
+}
+
+.airline-promotions {
+    width: 100%;
+    margin: 0;
+    padding: 90px max(20px, calc((100% - 1440px) / 2)) 0;
+    height: 465px;
+
+    &__scroller {
+        display: grid;
+        grid-auto-columns: calc((100% - 48px) / 3);
+        grid-auto-flow: column;
+        gap: 24px;
+        overflow-x: auto;
+        padding: 0 0 24px;
+        scroll-snap-type: x mandatory;
+    }
+}
+
+.airline-promotion {
+    border: 0;
+    border-radius: 10px;
+    box-shadow: 0 4px 12px #0517661a;
+
+    img {
+        aspect-ratio: 814 / 460;
+    }
+
+    strong {
+        min-height: 88px;
+        padding: 20px 24px;
+        font-size: 17px;
+    }
+}
+
+.airline-home-notice {
+    width: min(calc(100% - 40px), 1440px);
+    margin: 90px auto 100px;
+    padding: 0;
+    display: grid;
+    grid-template-columns: 890px 500px;
+    grid-template-rows: 42px 293px;
+    gap: 30px 50px;
+
+    >div {
+        display: contents;
+    }
+
+    header {
+        height: 42px;
+        margin: 0;
+
+        h2 {
+            font-size: 28px;
+        }
+    }
+
+    ul {
+        grid-column: 1;
+        grid-row: 2;
+        border-top: 1px solid #d9d9d9;
+    }
+
+    li {
+        min-height: 73.25px;
+        padding: 0;
+        display: flex;
+        align-items: center;
+        gap: 24px;
+        border-bottom: 1px solid #d9d9d9;
+
+        a {
+            overflow: hidden;
+            flex: 1;
+            color: #051766;
+            font-size: 16px;
+            font-weight: 700;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        time {
+            flex: 0 0 auto;
+            font-size: 14px;
+        }
+    }
+
+    &__app {
+        grid-column: 2;
+        grid-row: 2;
+        height: 293px;
+        min-height: 293px;
+        padding: 0;
+        grid-template-columns: 1fr;
+        position: relative;
+        border-radius: 10px;
+        background: #d0e7f6;
+
+        >div {
+            position: absolute;
+            z-index: 1;
+            left: 36px;
+            bottom: 34px;
+        }
+
+        span {
+            color: #051766;
+            font-size: 28px;
+        }
+
+        small {
+            color: #051766;
+            font-size: 15px;
+        }
+
+        img {
+            width: 100%;
+            height: 293px;
+            margin: 0;
+            object-fit: cover;
+            object-position: right bottom;
+        }
+    }
+}
+
+.airline-experience {
+    margin: 0;
+    padding: 50px max(20px, calc((100% - 1440px) / 2));
+    background: #d0e7f6;
+
+    h2 {
+        margin-bottom: 30px;
+        font-size: 28px;
+    }
+
+    >div>div {
+        display: grid;
+        grid-template-columns: repeat(8, minmax(0, 1fr));
+        gap: 22px;
+    }
+
+    a {
+        height: 129px;
+        min-height: 129px;
+        padding: 20px;
+        gap: 10px;
+        border-radius: 10px;
+        background: #ffffff80;
+
+        img {
+            width: 64px;
+            height: 64px;
+        }
+
+        strong {
+            font-size: 14px;
+        }
+    }
+}
+
+@media (max-width: 1479px) and (min-width: 1060px) {
+    .airline-home .airline-search {
+        &__fromto {
+            flex-basis: 32%;
+        }
+
+        &__search-inner {
+            grid-template-columns: minmax(230px, 1.5fr) minmax(165px, 1fr) minmax(150px, .9fr) 112px;
+        }
+
+        &__submit.app-button {
+            width: 112px;
+        }
+    }
+
+    .airline-home-notice {
+        grid-template-columns: minmax(0, 1.78fr) minmax(360px, 1fr);
+    }
+}
+
+@media (max-width: 1059px) {
+    .airline:has(.airline-home) .airline__header {
+        min-height: 64px;
+    }
+
+    .airline-booking-stage {
+        min-height: auto;
+        padding: 24px 20px 40px;
+        background-image: var(--onair-booking-bg-mobile);
+    }
+
+    .airline-home .airline-search {
+        min-height: auto;
+        margin: 0 auto;
+
+        &__quick-nav {
+            overflow-x: auto;
+            display: flex;
+
+            a {
+                flex: 0 0 180px;
+            }
+        }
+
+        &__panel {
+            padding: 24px 20px;
+        }
+
+        &__top {
+            min-height: auto;
+            align-items: flex-start;
+            gap: 16px;
+
+            .airline__inline {
+                flex-wrap: wrap;
+            }
+        }
+
+        &__fields {
+            height: auto;
+            display: grid;
+            gap: 16px;
+        }
+
+        &__fromto {
+            width: 100%;
+            height: 80px;
+            padding: 0;
+        }
+
+        &__search-inner {
+            width: 100%;
+            height: auto;
+            padding: 0;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            border: 0;
+
+            .korean-search-field {
+                border: 1px solid #d9d9d9;
+                border-radius: 8px;
+            }
+        }
+
+        &__submit.app-button {
+            width: 100%;
+            height: 56px;
+            border-radius: 8px;
+        }
+    }
+
+    .airline-home-banner {
+        width: calc(100% - 40px);
+        min-height: 160px;
+        grid-template-columns: 1fr 240px;
+    }
+
+    .airline-promotions {
+        padding: 56px 20px 0;
+
+        &__scroller {
+            grid-auto-columns: 70%;
+        }
+    }
+
+    .airline-home-notice {
+        width: calc(100% - 40px);
+        grid-template-columns: 1fr;
+
+        &__app {
+            min-height: 240px;
+        }
+    }
+
+    .airline-experience {
+        >div>div {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+    }
+}
+
+@media (max-width: 767px) {
+    .airline-home .airline-search {
+        &__quick-nav a {
+            flex-basis: 150px;
+        }
+
+        &__top {
+            display: grid;
+
+            >.app-choice {
+                justify-self: start;
+            }
+        }
+
+        &__modes {
+            margin-right: 0;
+        }
+
+        &__fromto {
+            grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr);
+        }
+
+        &__search-inner {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    .airline-home .korean-search-field--airport {
+        padding-inline: 8px;
+
+        >strong {
+            font-size: 22px;
+        }
+    }
+
+    .airline-home-banner {
+        min-height: 270px;
+        grid-template-columns: 1fr;
+        padding: 28px 20px 0;
+
+        >div {
+            align-items: flex-start;
+            text-align: left;
+        }
+
+        strong {
+            font-size: 20px;
+        }
+
+        img {
+            width: 240px;
+            height: 120px;
+        }
+    }
+
+    .airline-promotions__scroller {
+        grid-auto-columns: 86%;
+    }
+
+    .airline-experience>div>div {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+// 2026-11-03 대한항공 저장 화면·캡처 대조 보정
+@media (min-width: 1060px) {
+    .airline:has(.airline-home) .airline__header {
+        min-height: 96px;
+        padding-inline: max(28px, calc((100% - 1152px) / 2));
+    }
+
+    .airline-booking-stage {
+        min-height: 334px;
+        padding: 64px 20px 65px;
+    }
+
+    .airline-home .airline-search {
+        width: min(100%, 1152px);
+        min-height: 204px;
+        border-radius: 14px;
+
+        &__quick-nav {
+            height: 45px;
+            min-height: 45px;
+            border-radius: 14px 14px 0 0;
+
+            a {
+                height: 45px;
+                min-height: 45px;
+                padding: 8px 18px;
+                font-size: 14px;
+
+                .onair-icon {
+                    width: 22px;
+                    height: 22px;
+                }
+            }
+        }
+
+        &__panel {
+            min-height: 159px;
+            padding: 25px 28px 22px;
+            border-radius: 0 0 14px 14px;
+        }
+
+        &__top {
+            min-height: 32px;
+            margin-bottom: 12px;
+
+            .airline__inline {
+                gap: 8px;
+            }
+        }
+
+        &__modes {
+            min-height: 32px;
+            margin-right: 26px;
+            padding: 3px;
+
+            button {
+                min-height: 26px;
+                padding: 3px 15px;
+                font-size: 12px;
+            }
+        }
+
+        &__top .app-choice--chip,
+        &__multi-city {
+            min-height: 32px;
+            padding: 6px 14px;
+            font-size: 12px;
+        }
+
+        &__fields,
+        &__fromto,
+        &__search-inner,
+        .korean-search-field {
+            height: 64px;
+        }
+
+        &__fromto {
+            flex-basis: 300px;
+            grid-template-columns: minmax(0, 1fr) 48px minmax(0, 1fr);
+            padding-right: 10px;
+        }
+
+        &__search-inner {
+            grid-template-columns: minmax(235px, 1.55fr) minmax(135px, .95fr) minmax(125px, .9fr) 104px;
+            padding-left: 10px;
+
+            .korean-search-field--passengers,
+            .korean-search-field--class {
+                width: calc(100% - 20px);
+                margin-left: 20px;
+
+                &::before {
+                    left: -10px;
+                }
+            }
+        }
+
+        &__swap.app-button {
+            width: 36px;
+            height: 36px;
+            min-height: 36px;
+            font-size: 18px;
+        }
+
+        &__submit.app-button {
+            width: 96px;
+            height: 40px;
+            min-height: 40px;
+            font-size: 12px;
+        }
+    }
+
+    .airline-home .korean-search-field {
+        height: 64px;
+        padding: 7px 10px;
+
+        >strong {
+            font-size: 15px;
+        }
+
+        >small {
+            font-size: 11px;
+        }
+
+        &--airport>strong {
+            font-size: 26px;
+        }
+    }
+
+    .airline-home-banner,
+    .airline-home-notice {
+        width: min(calc(100% - 40px), 1152px);
+    }
+
+    .airline-promotions {
+        padding-inline: max(20px, calc((100% - 1152px) / 2));
+    }
+
+    .airline-home-notice {
+        grid-template-columns: minmax(0, 712px) minmax(0, 400px);
+        gap: 30px 40px;
+    }
+
+    .airline-experience {
+        padding-inline: max(20px, calc((100% - 1152px) / 2));
+    }
+
+    .korean-search-panel {
+        top: calc(100% + 12px);
+        padding: 24px;
+        border-radius: 14px;
+        box-shadow: 0 12px 26px #071d7524;
+
+        >header {
+            margin-bottom: 20px;
+
+            h2 {
+                font-size: 20px;
+            }
+        }
+    }
+
+    .korean-airport-panel {
+        width: 616px;
+
+        &__body {
+            grid-template-columns: 170px minmax(0, 1fr);
+            min-height: 366px;
+
+            nav button {
+                min-height: 44px;
+                padding-inline: 18px;
+                font-size: 13px;
+            }
+
+            >div {
+                padding: 16px 24px;
+
+                >strong,
+                >button {
+                    font-size: 13px;
+                }
+
+                >button {
+                    min-height: 44px;
+                }
+            }
+        }
+    }
+
+    .korean-calendar-panel {
+        width: 752px;
+        min-height: 558px;
+        padding: 24px 26px 0;
+
+        &__top {
+            margin-bottom: 28px;
+
+            >button {
+                min-width: 76px;
+                min-height: 38px;
+                font-size: 13px;
+            }
+
+            label {
+                font-size: 13px;
+            }
+        }
+
+        &__months {
+            gap: 48px;
+
+            section h3 {
+                margin-bottom: 14px;
+                font-size: 15px;
+            }
+        }
+
+        &__week span {
+            padding: 8px 5px;
+            font-size: 12px;
+        }
+
+        &__days button {
+            min-height: 38px;
+            aspect-ratio: auto;
+            font-size: 13px;
+        }
+
+        >footer {
+            margin: 28px -26px 0;
+            padding: 22px 26px;
+            border-top: 1px solid #e5e5e5;
+            color: #051766;
+            font-size: 12px;
+
+            span {
+                display: inline-grid;
+                width: 16px;
+                height: 16px;
+                place-items: center;
+                border: 1px solid currentColor;
+                border-radius: 50%;
+            }
+        }
+    }
+
+    .korean-passenger-panel {
+        width: 616px;
+        min-height: 526px;
+
+        &__counts {
+            gap: 34px;
+
+            strong {
+                font-size: 15px;
+
+                small {
+                    display: inline;
+                    font-size: 11px;
+                }
+            }
+
+            span button {
+                width: 38px;
+                height: 38px;
+            }
+        }
+
+        &__age {
+            margin: 26px 0 16px;
+            border: 0;
+            background: transparent;
+            color: #051766;
+            font: inherit;
+            font-size: 13px;
+        }
+
+        &__notice {
+            margin: 0;
+            padding: 18px;
+            color: #051766;
+            font-size: 11px;
+            line-height: 1.65;
+
+            strong {
+                display: block;
+                margin: 0 0 4px;
+                font-size: 14px;
+
+                &:not(:first-child) {
+                    margin-top: 16px;
+                }
+            }
+
+            ul {
+                margin: 0;
+                padding-left: 16px;
+            }
+        }
+    }
+
+    .korean-class-panel {
+        width: 616px;
+        min-height: 178px;
+    }
+
+    .airline-page--flights {
+        max-width: 1152px;
+        padding-top: 36px;
+
+        >.airline-page__heading {
+            display: none;
+        }
+
+        .airline-flight-page-title {
+            display: inline;
+            margin: 0 14px 0 0;
+            font-size: 18px;
+        }
+
+        .airline__toolbar:first-of-type {
+            display: inline-flex;
+            min-height: 40px;
+
+            strong {
+                font-size: 17px;
+            }
+
+            .airline__text-link {
+                display: none;
+            }
+        }
+
+        .korean-cabin-tabs {
+            margin-top: 26px;
+
+            .app-tabs__list {
+                justify-content: stretch;
+            }
+
+            .app-tabs__tab {
+                min-width: 0;
+                min-height: 52px;
+                font-size: 14px;
+            }
+        }
+
+        .korean-date-strip {
+            grid-template-columns: 44px repeat(7, minmax(0, 1fr)) 44px;
+            margin-top: 18px;
+            border-radius: 10px;
+
+            button {
+                min-height: 80px;
+                padding: 14px 4px;
+                font-size: 14px;
+
+                &.is-current {
+                    background: #fff;
+                    box-shadow: inset 0 -3px 0 #051766;
+                    font-weight: 700;
+
+                    strong {
+                        color: #20733a;
+                        font-weight: 700;
+                    }
+                }
+            }
+        }
+
+        .airline__flight-toolbar {
+            min-height: 58px;
+            justify-content: flex-start;
+        }
+
+        .korean-flight-filters {
+            position: relative;
+
+            button {
+                min-height: 34px;
+                padding-inline: 14px;
+                font-size: 12px;
+            }
+        }
+
+        .airline-flight {
+            position: relative;
+            min-height: 166px;
+            margin-bottom: 22px;
+            border: 0;
+            border-radius: 12px;
+            background: #fafafa;
+
+            &__header {
+                position: absolute;
+                z-index: 2;
+                left: 24px;
+                bottom: 22px;
+                width: 360px;
+                min-height: 24px;
+                padding: 0;
+                border: 0;
+            }
+
+            &__airline {
+                font-size: 0;
+
+                b {
+                    display: none;
+                }
+
+                small {
+                    font-size: 12px;
+                }
+            }
+
+            &__header-actions {
+                margin-left: auto;
+
+                .korean-lowest-badge {
+                    position: absolute;
+                    top: -144px;
+                    left: -408px;
+                    min-width: 80px;
+                    padding: 7px 16px;
+                    border-radius: 0 0 22px 0;
+                    background: #22743e;
+                    color: #fff;
+                }
+
+                .app-button {
+                    min-height: 30px;
+                    padding: 5px 10px;
+                    border-radius: 16px;
+                    font-size: 11px;
+                }
+            }
+
+            &__schedule {
+                grid-template-columns: 82px 210px 82px;
+                width: 430px;
+                min-height: 166px;
+                padding: 48px 24px 42px;
+
+                >div>strong {
+                    font-size: 25px;
+                }
+            }
+
+            &__fares {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                min-height: 142px;
+                margin: -154px 16px 0 430px;
+                gap: 8px;
+                background: transparent;
+
+                .app-button {
+                    min-height: 142px;
+                    border: 1px solid #e3e3e3;
+                    border-radius: 12px;
+                }
+
+                .app-button__label .korean-fare-name {
+                    font-size: 13px;
+                }
+
+                .app-button__label strong {
+                    font-size: 20px;
+                }
+            }
+        }
+    }
+
+    .korean-sort-panel {
+        position: absolute;
+        z-index: 25;
+        top: 42px;
+        left: 0;
+        width: 322px;
+        padding: 22px 26px;
+        display: grid;
+        gap: 15px;
+        border-radius: 12px;
+        background: #fff;
+        box-shadow: 0 10px 25px #071d7526;
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 4px;
+
+            strong {
+                font-size: 20px;
+            }
+
+            button {
+                min-height: 24px;
+                padding: 0;
+                border: 0;
+                font-size: 22px;
+            }
+        }
+
+        label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 13px;
+
+            input {
+                width: 20px;
+                height: 20px;
+                accent-color: #051766;
+            }
+        }
+
+        >.app-button {
+            width: 128px;
+            margin-left: auto;
+        }
+    }
+
+    .airline-page--payment,
+    .airline-page--passengers {
+        max-width: 1152px;
+
+        >.airline-page__heading {
+            display: none;
+        }
+
+        >.airline__columns {
+            grid-template-columns: minmax(0, 928px) 192px;
+            gap: 32px;
+        }
+    }
+
+    body:has(.airline-page--seats),
+    body:has(.airline-page--meals) {
+        .airline__header,
+        .airline__lnb,
+        .airline__route-strip,
+        .airline__steps,
+        .airline__footer {
+            display: none;
+        }
+
+        .airline__main {
+            max-width: none;
+            padding: 0;
+            background: #eee;
+        }
+    }
+
+    .airline-page--seats,
+    .airline-page--meals {
+        max-width: none;
+        padding: 0 0 72px;
+
+        &::before {
+            content: '좌석 배정';
+            min-height: 52px;
+            display: grid;
+            place-items: center;
+            background: #071f70;
+            color: #fff;
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        >.airline-page__heading {
+            display: none;
+        }
+
+        >.airline__columns {
+            width: min(calc(100% - 40px), 1152px);
+            margin: 0 auto;
+            padding-top: 22px;
+            grid-template-columns: minmax(0, 760px) 336px;
+            gap: 56px;
+        }
+
+        .airline-seat-map {
+            max-height: none;
+            padding-block: 0 40px;
+            border: 0;
+            border-radius: 0;
+            background: transparent;
+        }
+
+        .airline-seat-map__aircraft {
+            background: #fff;
+        }
+
+        .korean-seat-side>section,
+        .korean-seat-side>p {
+            border: 0;
+            border-radius: 12px;
+        }
+
+        .korean-seat-side__cabin>div {
+            height: 180px;
+        }
+    }
+
+    .airline-page--meals::before {
+        content: '기내식 사전 주문';
+    }
+
+    .airline-page--meals>.airline__columns {
+        grid-template-columns: minmax(0, 780px) 300px;
+    }
+
+    .airline-page--meals .airline-meal {
+        box-shadow: 0 5px 12px #071d7514;
+    }
+
+    .airline-page--baggage {
+        width: min(100%, 1152px);
+
+        .airline-addon-heading {
+            min-height: 52px;
+            margin-bottom: 30px;
+
+            h1 {
+                position: absolute;
+                left: 50%;
+                transform: translateX(-50%);
+                font-size: 18px;
+            }
+        }
+    }
+
+    .airline-baggage-journey {
+        border: 0;
+        box-shadow: 0 5px 14px #071d7517;
+
+        &__heading {
+            min-height: 50px;
+            padding: 0 22px;
+
+            >span {
+                align-self: stretch;
+                min-width: 116px;
+                margin-left: -22px;
+                padding-left: 22px;
+                display: flex;
+                align-items: center;
+                background: #0b2b7e;
+                color: #fff;
+                clip-path: polygon(0 0, 100% 0, 84% 100%, 0 100%);
+            }
+
+            strong {
+                display: inline;
+                font-size: 16px;
+
+                small {
+                    display: none;
+                }
+            }
+        }
+    }
+
+    .airline-baggage-flight {
+        min-height: 154px;
+        align-items: center;
+        background: #fff;
+        text-align: center;
+
+        >div:first-child strong,
+        >div:last-child strong {
+            font-size: 24px;
+        }
+    }
+
+    .airline-baggage-passenger {
+        padding: 30px;
+    }
+
+    .airline-baggage-allowance section {
+        min-height: 140px;
+        padding: 16px;
+        border: 1px solid #ddd;
+        border-radius: 9px;
+    }
+
+    .korean-meal-modal {
+        background: #fff;
+
+        &__dialog {
+            width: 632px;
+            padding: 40px 0 30px;
+            border-radius: 0;
+            box-shadow: none;
+        }
+
+        &__hero {
+            min-height: 408px;
+        }
+    }
+}
+
+@media (max-width: 767px) {
+    .airline-page--flights {
+        .airline-flight-page-title {
+            font-size: 24px;
+        }
+
+        .korean-cabin-tabs .app-tabs__tab {
+            min-width: 0;
+            font-size: 14px;
+        }
+
+        .airline-flight__schedule {
+            grid-template-columns: 1fr 1fr 1fr;
+            width: 100%;
+            padding: 24px 18px;
+        }
+
+        .airline-flight__fares {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .airline-flight-total {
+            margin-inline: -20px;
+            gap: 12px;
+
+            >span {
+                display: none;
+            }
+
+            >strong {
+                margin-right: auto;
+                font-size: 18px;
+            }
+        }
+    }
+}
+
+@page {
+    size: A4 portrait;
+    margin: 14mm;
+}
+
+// 대한항공 저장본 quickbookings 데스크톱 구조·상태값
+@media (min-width: 1060px) {
+    .airline-home .airline-search {
+        color: #051766;
+        box-shadow: 0 8px 22px #0517661f;
+
+        &__quick-nav {
+            background: #ffffffbf;
+
+            a {
+                color: #051766;
+                font-weight: 400;
+
+                &.is-current {
+                    color: #051766;
+                    font-weight: 700;
+
+                    &::after {
+                        content: none;
+                    }
+                }
+            }
+        }
+
+        &__panel {
+            background: #fff;
+        }
+
+        &__modes {
+            background: #f7f7f7;
+        }
+
+        &__top .app-choice--chip,
+        &__multi-city {
+            border: 0;
+            background: #f7f7f7;
+        }
+
+        &__top .app-choice--chip.is-checked {
+            background: #ddf1fb;
+        }
+
+        &__fields.ui-quickbooking__search {
+            display: flex;
+            align-items: flex-start;
+            width: 100%;
+            min-height: 64px;
+            background: #fff;
+        }
+
+        &__fromto.ui-quickbooking__search-option {
+            flex: 0 0 25%;
+            width: 25%;
+            margin-left: -40px;
+            padding: 0 20px;
+        }
+
+        &__search-inner.ui-quickbooking__search-inner {
+            display: flex;
+            flex: 0 0 calc(75% + 40px);
+            align-items: flex-start;
+            justify-content: space-between;
+            width: calc(75% + 40px);
+            padding-left: 20px;
+
+            >.-date {
+                width: 39%;
+            }
+
+            >.-passenger {
+                width: 16.74%;
+            }
+
+            >.-seats {
+                width: 18.262%;
+            }
+
+            >.-search {
+                width: 12.827%;
+            }
+        }
+
+        &__swap.app-button {
+            position: relative;
+            width: 42px;
+            height: 42px;
+            min-height: 42px;
+            margin-top: 1px;
+            border-color: #d9d9d9;
+            font-size: 0;
+
+            &::before,
+            &::after {
+                content: '';
+                position: absolute;
+                left: 10px;
+                width: 20px;
+                height: 6px;
+                border-top: 1px solid #051766;
+            }
+
+            &::before {
+                top: 13px;
+                border-left: 1px solid #051766;
+                transform: skewY(-34deg);
+            }
+
+            &::after {
+                bottom: 12px;
+                border-right: 1px solid #051766;
+                transform: skewY(-34deg);
+            }
+        }
+
+        &__submit.app-button {
+            width: 12.827%;
+            min-height: 42px;
+            height: 42px;
+            margin-top: 33px;
+            border-radius: 999px;
+            background: #72c7e7;
+            box-shadow: none;
+            color: #051766 !important;
+        }
+    }
+
+    .airline-home .korean-search-field {
+        border: 0;
+        background: transparent;
+
+        >span:not(.sr-only) {
+            color: #051766;
+            font-size: 12px;
+        }
+
+        >strong {
+            color: #051766;
+            font-weight: 400;
+        }
+
+        &--airport>strong {
+            height: 34px;
+            font-size: 32px;
+            line-height: 1.3;
+        }
+
+        &--airport>small {
+            color: #051766;
+            font-size: 12px;
+        }
+
+        &--date,
+        &--passengers,
+        &--class {
+            border-bottom: 1px solid #051766;
+        }
+
+        &:hover,
+        &:focus-visible {
+            border-radius: 3px;
+            background: transparent;
+            box-shadow: inset 0 0 0 1px #051766;
+            outline: 0;
+        }
+    }
+
+    .korean-search-panel {
+        border: 0;
+        background: #fff;
+        box-shadow: 0 8px 18px #0000001a;
+
+        [data-panel-close] {
+            color: transparent;
+            position: relative;
+
+            &::before,
+            &::after {
+                content: '';
+                position: absolute;
+                top: 14px;
+                left: 5px;
+                width: 20px;
+                border-top: 1px solid #051766;
+            }
+
+            &::before {
+                transform: rotate(45deg);
+            }
+
+            &::after {
+                transform: rotate(-45deg);
+            }
+        }
+    }
+
+    .korean-calendar-panel__days button {
+        color: #051766;
+
+        &:nth-child(7n + 1) {
+            color: #d8291c;
+        }
+
+        &.is-range {
+            background: #eef8fd;
+            color: #051766;
+        }
+
+        &.is-selected {
+            border-radius: 12px;
+            background: #051766;
+            color: #fff;
+        }
+    }
+
+    .korean-class-panel__options button {
+        background: #f7f7f7;
+
+        &.is-active {
+            background: #051766;
+        }
+    }
+}
+
+.airline-payment-addons,
+.airline-payment-consents,
+.airline-payment-baggage {
+    color: #051766;
+
+    >h2 {
+        margin: 0 0 18px;
+        font-size: 22px;
+    }
+}
+
+.airline-payment-addons>div {
+    overflow: hidden;
+    border: 1px solid #d9d9d9;
+    border-radius: 10px;
+    background: #fff;
+
+    a {
+        min-height: 58px;
+        padding: 0 24px;
+        display: grid;
+        grid-template-columns: 28px 1fr auto;
+        align-items: center;
+        gap: 14px;
+        border-bottom: 1px solid #e9e9e9;
+        color: #051766;
+        font-size: 14px;
+        font-weight: 700;
+
+        &:last-child {
+            border-bottom: 0;
+        }
+
+        .onair-icon {
+            width: 26px;
+            height: 26px;
+        }
+    }
+}
+
+.airline-payment-consents {
+    >div {
+        min-height: 64px;
+        padding: 13px 16px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        border: 1px solid #d9d9d9;
+        border-bottom: 0;
+        background: #fff;
+
+        &:first-of-type {
+            border-radius: 10px 10px 0 0;
+        }
+
+        &:last-child {
+            border-bottom: 1px solid #d9d9d9;
+            border-radius: 0 0 10px 10px;
+        }
+
+        .app-choice {
+            flex: 1;
+        }
+
+        >button {
+            min-width: 58px;
+            min-height: 32px;
+            border: 1px solid #d9d9d9;
+            border-radius: 18px;
+            background: #fff;
+            color: #051766;
+        }
+    }
+}
+
+.airline-payment-baggage {
+    padding: 22px;
+    border: 1px solid #d9d9d9;
+    border-radius: 10px;
+    background: #fff;
+
+    &__table {
+        border-top: 1px solid #051766;
+
+        >div {
+            display: grid;
+            grid-template-columns: 1.1fr repeat(3, 1fr);
+            min-height: 70px;
+
+            &:first-child {
+                min-height: 50px;
+                background: #f7f7f7;
+            }
+
+            >* {
+                padding: 12px 10px;
+                display: grid;
+                place-items: center;
+                border-right: 1px solid #e5e5e5;
+                border-bottom: 1px solid #e5e5e5;
+                text-align: center;
+                font-size: 12px;
+
+                &:last-child {
+                    border-right: 0;
+                }
+            }
+        }
+    }
+}
+
+.korean-restricted-modal {
+    position: fixed;
+    z-index: 200;
+    inset: 0;
+    padding: 32px 20px;
+    display: grid;
+    place-items: center;
+    overflow: auto;
+    background: #0006;
+
+    >div {
+        width: min(610px, 100%);
+        max-height: calc(100vh - 64px);
+        padding: 28px 26px;
+        overflow: auto;
+        border-radius: 12px;
+        background: #fff;
+        color: #051766;
+        box-shadow: 0 12px 30px #0003;
+    }
+
+    header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+
+        h2 {
+            font-size: 22px;
+        }
+
+        button {
+            border: 0;
+            background: transparent;
+            color: #051766;
+            font-size: 26px;
+        }
+    }
+
+    h3 {
+        margin: 22px 0 12px;
+        font-size: 18px;
+    }
+
+    section {
+        margin-bottom: 14px;
+        padding-left: 44px;
+        position: relative;
+
+        &::before {
+            content: '!';
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 28px;
+            height: 28px;
+            display: grid;
+            place-items: center;
+            border: 2px solid #051766;
+            border-radius: 50%;
+            font-weight: 700;
+        }
+
+        strong {
+            font-size: 15px;
+        }
+
+        p {
+            margin-top: 5px;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+    }
+
+    >div>.app-button {
+        min-width: 128px;
+        margin: 24px 0 0 auto;
+    }
+}
+
+@media (min-width: 1060px) {
+    .airline-page--flights .airline-fare-benefits {
+        position: absolute;
+        z-index: 20;
+        top: -20px;
+        left: 428px;
+        width: 356px;
+        padding: 0;
+        overflow: hidden;
+        border: 1px solid #051766;
+        border-radius: 12px;
+        background: #fff;
+        box-shadow: 0 8px 18px #0000001a;
+
+        >div {
+            padding: 9px 14px;
+            display: grid;
+            grid-template-columns: 112px 1fr;
+            gap: 12px;
+            border-bottom: 1px solid #e5e5e5;
+            font-size: 12px;
+
+            &:first-child {
+                padding: 16px 14px;
+                background: #ddf1fb;
+            }
+
+            &:last-child {
+                border-bottom: 0;
+            }
+        }
+    }
+}
+

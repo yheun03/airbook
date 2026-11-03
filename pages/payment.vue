@@ -52,6 +52,46 @@
                         </dl>
                     </details>
                 </section>
+                <section class="airline-payment-addons" aria-labelledby="payment-addon-title">
+                    <h2 id="payment-addon-title">부가서비스 신청</h2>
+                    <div>
+                        <NuxtLink to="/seats">
+                            <OnairIcon name="seat" /><span>좌석 배정</span><b>›</b>
+                        </NuxtLink>
+                        <NuxtLink to="/meals">
+                            <OnairIcon name="meal" /><span>기내식 사전 주문</span><b>›</b>
+                        </NuxtLink>
+                        <NuxtLink to="/baggage">
+                            <OnairIcon name="baggage" /><span>초과 수하물</span><b>›</b>
+                        </NuxtLink>
+                    </div>
+                </section>
+                <section class="airline-payment-consents" aria-labelledby="payment-consent-title">
+                    <h2 id="payment-consent-title">확인 및 동의</h2>
+                    <div>
+                        <AppChoice v-model="agreeFare" label="[필수] 운송약관, 변경/환불 규정을 포함한 운임 규정과 수하물 규정을 확인하였습니다." />
+                        <button type="button">보기</button>
+                    </div>
+                    <div>
+                        <AppChoice v-model="agreePrivacy" label="[필수] 개인정보 국외 이전 및 제3자 제공에 동의합니다." />
+                        <button type="button">보기</button>
+                    </div>
+                    <div>
+                        <AppChoice v-model="agreeRestricted" label="[필수] 보조배터리/전자담배 및 위험품 안내를 확인하였습니다." />
+                        <button type="button" @click="restrictedOpen = true">보기</button>
+                    </div>
+                </section>
+                <section class="airline-payment-baggage" aria-labelledby="payment-baggage-title">
+                    <h2 id="payment-baggage-title">수하물 정보</h2>
+                    <div class="airline-payment-baggage__table">
+                        <div><strong>여정</strong><strong>첫번째 위탁 수하물</strong><strong>두번째 위탁 수하물</strong><strong>기내 휴대
+                                수하물</strong></div>
+                        <div v-for="flight in store.draft.flights" :key="`bag-${flight.id}`">
+                            <b>{{ flight.from }} → {{ flight.to }}</b><span>무료<br />23kg,
+                                158cm</span><span>무료<br />23kg, 158cm</span><span>1개<br />10kg, 115cm</span>
+                        </div>
+                    </div>
+                </section>
                 <section class="airline__panel airline__stack">
                     <AppTabs v-model="store.paymentMethod" :items="methods" variant="line" />
                     <template v-if="store.paymentMethod === 'card'">
@@ -153,6 +193,37 @@
             </div>
             <OnairSummary />
         </div>
+        <Teleport to="body">
+            <div v-if="restrictedOpen" class="korean-restricted-modal" role="dialog" aria-modal="true"
+                aria-labelledby="restricted-title" @click.self="restrictedOpen = false"
+                @keydown.esc="restrictedOpen = false">
+                <div>
+                    <header>
+                        <h2 id="restricted-title">위험품 안내</h2><button type="button" aria-label="닫기"
+                            @click="restrictedOpen = false">×</button>
+                    </header>
+                    <h3>위탁 수하물 제한 물품</h3>
+                    <section><strong>보조/교체용 배터리</strong>
+                        <p>보조배터리는 기내에 직접 소지해야 하며 용량별 허용 기준을 확인해 주세요.</p>
+                    </section>
+                    <section><strong>전자담배</strong>
+                        <p>기내에서 충전하거나 사용하는 행위는 금지됩니다.</p>
+                    </section>
+                    <h3>항공기 반입금지 물품</h3>
+                    <section><strong>발화성/인화성 물질</strong>
+                        <p>휘발유, 페인트, 라이터용 연료 등은 반입할 수 없습니다.</p>
+                    </section>
+                    <section><strong>기타 위험 물질</strong>
+                        <p>폭발물과 유독성 물질 등 항공기에 위험이 될 수 있는 물질은 반입할 수 없습니다.</p>
+                    </section>
+                    <h3>제한적으로 기내 반입 가능한 물품</h3>
+                    <section><strong>액체류 및 라이터</strong>
+                        <p>노선별 제한 수량과 포장 기준을 확인해 주세요.</p>
+                    </section>
+                    <AppButton variant="fill" tone="primary" @click="restrictedOpen = false">확인</AppButton>
+                </div>
+            </div>
+        </Teleport>
     </div>
 </template>
 
@@ -166,6 +237,10 @@ useHead({ title: '가상 결제' });
 const store = useOnairStore();
 const { t } = useI18nText();
 const consent = ref(false);
+const agreeFare = ref(false);
+const agreePrivacy = ref(false);
+const agreeRestricted = ref(false);
+const restrictedOpen = ref(false);
 const savePayment = ref(false);
 const paymentGateway = ref('card');
 const error = ref('');
@@ -186,7 +261,7 @@ const methods = computed(() => [
 ]);
 async function pay() {
     if (store.processing) return;
-    if (!consent.value) {
+    if (!consent.value || !agreeFare.value || !agreePrivacy.value || !agreeRestricted.value) {
         error.value = 'payConsentError';
         return;
     }

@@ -4,12 +4,7 @@
         <ClientOnly>
             <header class="airline__header">
                 <NuxtLink to="/" class="airline__brand" aria-label="KOREAN AIR 홈">
-                    <svg viewBox="0 0 40 40" aria-hidden="true">
-                        <circle cx="20" cy="20" r="16" fill="none" stroke="currentColor" stroke-width="3" />
-                        <path d="M9 20c4-8 15-8 20-2-4-2-8-1-10 3-2 4-7 5-10-1Z" fill="#de4b66" />
-                        <path d="M31 20c-4 8-15 8-20 2 4 2 8 1 10-3 2-4 7-5 10 1Z" fill="currentColor" />
-                    </svg>
-                    <span>KOREAN AIR</span>
+                    <OnairBrandLogo skyteam />
                 </NuxtLink>
                 <nav class="airline__nav" :aria-label="t('onair.journey')">
                     <NuxtLink to="/" :class="{ 'is-current': bookingPaths.includes(routePath) }">예약</NuxtLink>
@@ -17,9 +12,10 @@
                     <NuxtLink to="/my-page">스카이패스</NuxtLink>
                 </nav>
                 <div class="airline__header-tools">
-                    <span class="airline__utility">이벤트 · 대한민국 · 한국어 · 회원가입</span>
+                    <span class="airline__utility">이벤트&nbsp;&nbsp; 대한민국&nbsp;·&nbsp;한국어&nbsp;&nbsp; 로그인</span>
                     <button class="airline__site-search" type="button" @click="goToSearch">
-                        공항간 운항 정보 검색 <span aria-hidden="true">⌕</span>
+                        <span>검색</span>
+                        <OnairIcon name="search" />
                     </button>
                     <ClientOnly>
                         <OnairDemoTools />
@@ -28,7 +24,7 @@
             </header>
         </ClientOnly>
         <ClientOnly>
-            <nav v-if="routePath !== '/'" class="airline__lnb" aria-label="여행 서비스 메뉴">
+            <nav v-if="showServiceNavigation" class="airline__lnb" aria-label="여행 서비스 메뉴">
                 <NuxtLink v-for="item in serviceNavigation" :key="item.path" :to="item.path"
                     :class="{ 'is-current': item.matches.includes(routePath) }">
                     {{ item.label }}
@@ -38,19 +34,20 @@
         <ClientOnly>
             <div v-if="routeStripPaths.includes(routePath)" class="airline__route-strip">
                 <div class="airline__routebar" role="region" aria-label="현재 항공편 검색 조건">
-                    <strong>{{ store.draft.search.from }}</strong>
+                    <strong>{{ routeCode(store.draft.search.from) }}</strong>
                     <span class="airline__routebar-swap" aria-hidden="true">⇄</span>
-                    <strong>{{ store.draft.search.to }}</strong>
+                    <strong>{{ routeCode(store.draft.search.to) }}</strong>
                     <span class="airline__routebar-divider" />
                     <span><span aria-hidden="true">▣</span> <span class="sr-only">출발일</span>{{
-                        store.draft.search.departure || '가는 날' }}</span>
+                        formatDate(store.draft.search.departure) || '가는 날' }}</span>
                     <template v-if="store.draft.search.trip === 'roundtrip'">
                         <span aria-hidden="true">→</span>
-                        <span><span class="sr-only">귀국일</span>{{ store.draft.search.returning || '오는 날' }}</span>
+                        <span><span class="sr-only">귀국일</span>{{ formatDate(store.draft.search.returning) || '오는 날'
+                            }}</span>
                     </template>
                     <span class="airline__routebar-divider" />
                     <span><span aria-hidden="true">♙</span> 성인 {{ store.draft.search.adults }}명 · {{ cabinLabel
-                        }}</span>
+                    }}</span>
                     <NuxtLink to="/" class="airline__routebar-button">항공편 검색</NuxtLink>
                 </div>
             </div>
@@ -78,9 +75,11 @@
                     </section>
                 </div>
                 <div class="airline__footer-bottom">
-                    <NuxtLink to="/" class="airline__footer-brand">KOREAN AIR</NuxtLink>
+                    <NuxtLink to="/" class="airline__footer-brand" aria-label="KOREAN AIR 홈">
+                        <OnairBrandLogo />
+                    </NuxtLink>
                     <p>{{ t('onair.footerNote') }}</p>
-                    <span>© {{ new Date().getFullYear() }} KOREAN AIR PRACTICE</span>
+                    <span>© {{ new Date().getFullYear() }} KOREAN AIR BOOKING GUIDE</span>
                 </div>
             </footer>
         </ClientOnly>
@@ -96,6 +95,7 @@ const { t } = useI18nText();
 const routePath = computed(() => route.path.replace(/\/+$/, '') || '/');
 const bookingPaths = ['/', '/flights', '/passengers', '/payment', '/confirmation'];
 const routeStripPaths = [...bookingPaths.slice(1), '/my-booking', '/itinerary', '/seats', '/meals', '/check-in', '/boarding-pass'];
+const serviceNavigationPaths = ['/my-booking', '/itinerary', '/travel-guide', '/restricted-items', '/check-in', '/boarding-pass', '/my-page'];
 const serviceNavigation = [
     { path: '/my-booking', label: '예약 조회', matches: ['/my-booking', '/itinerary'] },
     { path: '/travel-guide', label: '여행 준비 안내', matches: ['/travel-guide'] },
@@ -111,9 +111,24 @@ const footerGroups = [
     { title: '기타 안내', items: [{ label: '기업 출장 / 전용기', to: '/travel-guide' }, { label: '항공교통이용자 서비스 계획', to: '/travel-guide' }] },
     { title: '인기 방문국가', items: [{ label: '미국', to: '/' }, { label: '일본', to: '/' }, { label: '중국', to: '/' }] },
 ];
-const step = computed(() => bookingPaths.indexOf(routePath.value) - 1);
-const steps = computed(() => ['flightSelect', 'passengers', 'payment', 'complete'].map((key) => ({ title: t(`onair.${key}`) })));
+const showServiceNavigation = computed(() => serviceNavigationPaths.includes(routePath.value));
+const step = computed(() => {
+    if (routePath.value === '/flights') return 1;
+    if (routePath.value === '/passengers' || routePath.value === '/payment') return 2;
+    return -1;
+});
+const steps = computed(() => [
+    { title: '검색', status: 'done' as const },
+    { title: t('onair.flightSelect') },
+    { title: t('onair.payment') },
+]);
 const cabinLabel = computed(() => ({ economy: '일반석', prestige: '프레스티지석', first: '일등석' })[store.draft.search.cabin]);
+const routeCode = (code: string) => ['ICN', 'GMP'].includes(code) ? 'SEL' : code;
+const formatDate = (value: string) => {
+    if (!value) return '';
+    const date = new Date(`${value}T12:00:00`);
+    return `${date.getMonth() + 1}월 ${date.getDate()}일 (${['일', '월', '화', '수', '목', '금', '토'][date.getDay()]})`;
+};
 async function goToSearch() {
     if (routePath.value !== '/') await navigateTo('/');
     await nextTick();

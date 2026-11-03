@@ -7,6 +7,21 @@
         </header>
         <div class="airline__columns">
             <form class="airline__stack" novalidate @submit.prevent="next">
+                <section class="airline-payment-journey" aria-labelledby="passenger-journey-title">
+                    <div class="airline__toolbar">
+                        <h2 id="passenger-journey-title">여정 정보</h2>
+                        <button type="button">여정 공유</button>
+                    </div>
+                    <article v-for="flight in store.draft.flights" :key="flight.id">
+                        <span>{{ flight.segment === 'outbound' ? '가는 편' : '오는 편' }}</span>
+                        <div>
+                            <strong>{{ flight.from }} {{ airport(flight.from).city }} → {{ flight.to }} {{
+                                airport(flight.to).city }}</strong>
+                            <p>{{ flight.date }} · {{ flight.departure }}~{{ flight.arrival }} · {{ flight.number }}</p>
+                        </div>
+                        <small>{{ cabinName(flight.cabin) }} 스탠다드</small>
+                    </article>
+                </section>
                 <div class="airline__member">
                     <div>
                         <span class="airline__eyebrow">{{ t('onair.member') }}</span>
@@ -23,10 +38,10 @@
                     </h2>
                     <div class="airline__form-grid">
                         <AppInput v-model="passenger.lastName" :id="`last-${passenger.id}`" :label="t('onair.lastName')"
-                            placeholder="KIM" autocomplete="off" :state="error === 'nameError' ? 'error' : null"
+                            placeholder="USER" autocomplete="off" :state="error === 'nameError' ? 'error' : null"
                             :hint="error === 'nameError' ? t('onair.nameError') : ''" />
                         <AppInput v-model="passenger.firstName" :id="`first-${passenger.id}`"
-                            :label="t('onair.firstName')" placeholder="MINJUN" autocomplete="off"
+                            :label="t('onair.firstName')" placeholder="TEMP" autocomplete="off"
                             :state="error === 'nameError' ? 'error' : null"
                             :hint="error === 'nameError' ? t('onair.nameError') : ''" />
                         <AppInput v-model="passenger.birth" :id="`birth-${passenger.id}`" :label="t('onair.birth')"
@@ -38,11 +53,11 @@
                     <h2>{{ t('onair.contact') }}</h2>
                     <div class="airline__form-grid">
                         <AppInput v-model="store.draft.contact.email" id="contact-email" :label="t('onair.email')"
-                            type="email" placeholder="traveler@example.com"
+                            type="email" placeholder="temp-passenger@example.invalid"
                             :state="error === 'contactError' ? 'error' : null"
                             :hint="error === 'contactError' ? t('onair.contactError') : ''" />
                         <AppInput v-model="store.draft.contact.phone" id="contact-phone" :label="t('onair.phone')"
-                            type="tel" placeholder="01012345678" :state="error === 'contactError' ? 'error' : null"
+                            type="tel" placeholder="01000000000" :state="error === 'contactError' ? 'error' : null"
                             :hint="error === 'contactError' ? t('onair.contactError') : ''" />
                     </div>
                 </section>
@@ -61,12 +76,15 @@
 
 <script setup lang="ts">
 import { useOnairStore } from '~/stores/onair';
+import { airport } from '~/utils/onair';
+import type { CabinClass } from '~/types/onair';
 
 definePageMeta({ layout: 'airline' });
 useHead({ title: '탑승객 정보' });
 const store = useOnairStore();
 const { t } = useI18nText();
 const error = ref('');
+const cabinName = (cabin: CabinClass) => ({ economy: '일반석', prestige: '프레스티지석', first: '일등석' })[cabin];
 async function next() {
     error.value = store.passengersError;
     store.persist();

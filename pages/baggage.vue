@@ -1,74 +1,107 @@
 <template>
-    <div class="airline-page airline-guide">
-        <header class="airline-page__heading">
-            <p class="airline__eyebrow">BAGGAGE GUIDE</p>
-            <h1>수하물 안내</h1>
-            <p>선택한 운임과 여정에 적용되는 무료 수하물 기준을 확인하고, 출발 전에 크기와 무게를 점검하세요.</p>
+    <div class="airline-page airline-page--baggage">
+        <header class="airline-addon-heading">
+            <h1>초과 수하물</h1>
+            <AppButton to="/my-booking" unstyled>돌아가기</AppButton>
         </header>
 
-        <section v-if="booking" class="airline-baggage-summary" aria-labelledby="baggage-booking-title">
-            <div>
-                <p>현재 예약</p>
-                <h2 id="baggage-booking-title">{{ booking.flights[0].from }} → {{ booking.flights[0].to }}</h2>
-                <span>예약번호 {{ booking.id }} · {{ booking.flights.length > 1 ? '왕복' : '편도' }} · {{ cabinLabel }}</span>
-            </div>
-            <dl>
-                <div>
-                    <dt>기내 휴대</dt>
-                    <dd>1개 · 10kg 이내</dd>
-                </div>
-                <div>
-                    <dt>무료 위탁</dt>
-                    <dd>{{ checkedBaggage }}</dd>
-                </div>
-            </dl>
-        </section>
+        <div class="airline-baggage-purchase">
+            <section v-for="(flight, index) in serviceFlights" :key="flight.id" class="airline-baggage-journey">
+                <button type="button" class="airline-baggage-journey__heading"
+                    :aria-expanded="expanded.includes(flight.id)" @click="toggle(flight.id)">
+                    <span>여정 {{ index + 1 }} / {{ serviceFlights.length }}</span>
+                    <strong><small>출발지</small> {{ flight.from }}</strong>
+                    <i aria-hidden="true">→</i>
+                    <strong><small>도착지</small> {{ flight.to }}</strong>
+                    <b aria-hidden="true">⌄</b>
+                </button>
 
-        <div class="airline-info-grid">
-            <section class="airline__panel airline__stack">
-                <span class="airline-info-grid__number" aria-hidden="true">01</span>
-                <h2>기내 휴대 수하물</h2>
-                <strong>가방 1개 + 휴대용 가방 1개</strong>
-                <p>두 개의 합계는 10kg 이내이며, 가방은 머리 위 선반이나 앞 좌석 아래에 안전하게 보관할 수 있어야 합니다.</p>
-                <ul>
-                    <li>삼변의 합 115cm 이내</li>
-                    <li>손잡이·바퀴 포함</li>
-                    <li>귀중품·전자기기는 직접 휴대</li>
-                </ul>
+                <div v-if="expanded.includes(flight.id)" class="airline-baggage-journey__content">
+                    <div class="airline-baggage-flight">
+                        <div><span>출발지</span><strong>{{ airport(flight.from).city }}</strong></div>
+                        <div><span>대한항공 운항</span><strong>{{ flight.number }}</strong><small>{{ flight.aircraft
+                                }}</small></div>
+                        <div><span>좌석 등급</span><strong>{{ cabinLabel(flight.cabin) }} 스탠다드</strong></div>
+                        <div><span>출발일</span><strong>{{ flight.date }} {{ flight.departure }}</strong></div>
+                        <div><span>도착지</span><strong>{{ airport(flight.to).city }}</strong></div>
+                    </div>
+
+                    <article class="airline-baggage-passenger">
+                        <label>
+                            <input v-model="selected[flight.id]" type="checkbox" />
+                            <strong>{{ passengerName }}</strong>
+                            <span>스카이패스 클럽 · TEMP0000000000</span>
+                        </label>
+                        <div class="airline-baggage-allowance">
+                            <section>
+                                <h2>무료 제공 수하물</h2>
+                                <span>기본</span>
+                                <strong>23kg × 2개</strong>
+                            </section>
+                            <section>
+                                <h2>초과 수하물</h2>
+                                <span>추가 구매</span>
+                                <div class="airline-baggage-counter">
+                                    <button type="button" :disabled="quantity[flight.id] === 0"
+                                        :aria-label="`${passengerName} 초과 수하물 1개 줄이기`"
+                                        @click="changeQuantity(flight.id, -1)">−</button>
+                                    <strong>{{ quantity[flight.id] }}개</strong>
+                                    <button type="button" :disabled="quantity[flight.id] === 3"
+                                        :aria-label="`${passengerName} 초과 수하물 1개 늘리기`"
+                                        @click="changeQuantity(flight.id, 1)">＋</button>
+                                </div>
+                            </section>
+                        </div>
+                    </article>
+                </div>
             </section>
-            <section class="airline__panel airline__stack">
-                <span class="airline-info-grid__number" aria-hidden="true">02</span>
-                <h2>무료 위탁 수하물</h2>
-                <strong>{{ cabinLabel }} {{ checkedBaggage }}</strong>
-                <p>노선, 운임, 회원 등급에 따라 허용량이 달라질 수 있습니다. 공항에서는 포장 상태와 실제 측정값을 기준으로 접수합니다.</p>
-                <ul>
-                    <li>이름과 연락처 표기</li>
-                    <li>파손·분실 우려 물품은 직접 휴대</li>
-                    <li>초과 시 별도 요금 발생 가능</li>
-                </ul>
-            </section>
+
+            <div class="airline-baggage-actions">
+                <AppButton to="/my-booking">이전</AppButton>
+                <div><span>예상 금액</span><strong>{{ money(total) }} 원</strong></div>
+                <AppButton variant="fill" tone="primary" @click="calculated = true">계산하기</AppButton>
+            </div>
+            <p v-if="calculated" class="airline__notice" role="status">초과 수하물 예상 금액이 계산되었습니다. 실제 구매는 발생하지 않습니다.</p>
         </div>
-
-        <section class="airline__panel airline__stack">
-            <div class="airline__toolbar">
-                <div>
-                    <p class="airline__eyebrow">SAFETY FIRST</p>
-                    <h2>가방에 넣기 전에 확인하세요</h2>
-                </div>
-                <AppButton to="/restricted-items" tone="primary" variant="fill">반입 제한 물품 확인 →</AppButton>
-            </div>
-            <p class="airline__notice">보조배터리와 전자담배는 위탁 수하물에 넣을 수 없습니다. 위험물 종류와 용량에 따라 운송이 완전히 금지되거나 사전 승인이 필요합니다.</p>
-        </section>
     </div>
 </template>
 
 <script setup lang="ts">
 import { useOnairStore } from '~/stores/onair';
+import { airport, flightsFor, money } from '~/utils/onair';
+import type { CabinClass, Flight } from '~/types/onair';
 
 definePageMeta({ layout: 'airline' });
-useHead({ title: '수하물 안내' });
+useHead({ title: '초과 수하물' });
 const store = useOnairStore();
-const booking = computed(() => store.booking);
-const cabinLabel = computed(() => ({ economy: '일반석', prestige: '프레스티지석', first: '일등석' })[booking.value?.flights[0]?.cabin || 'economy']);
-const checkedBaggage = computed(() => booking.value?.flights[0]?.cabin === 'first' ? '3개 · 각 32kg 이내' : booking.value?.flights[0]?.cabin === 'prestige' ? '2개 · 각 32kg 이내' : '1개 · 20kg 이내');
+const serviceFlights = computed(() => {
+    if (store.booking?.flights.length) return store.booking.flights;
+    if (store.draft.flights.length) return store.draft.flights;
+    return [flightsFor(store.draft.search, 'outbound', 'standard')[0], flightsFor(store.draft.search, 'inbound', 'standard')[0]].filter((flight): flight is Flight => Boolean(flight));
+});
+const passengerName = computed(() => {
+    const passenger = store.booking?.passengers[0] || store.draft.passengers[0];
+    return passenger?.lastName && passenger?.firstName ? `${passenger.lastName} ${passenger.firstName}`.toUpperCase() : 'TEMP USER';
+});
+const expanded = ref<string[]>([]);
+const selected = reactive<Record<string, boolean>>({});
+const quantity = reactive<Record<string, number>>({});
+const calculated = ref(false);
+const total = computed(() => serviceFlights.value.reduce((sum, flight) => sum + (selected[flight.id] ? (quantity[flight.id] || 0) * 200000 : 0), 0));
+const cabinLabel = (cabin: CabinClass) => ({ economy: '일반석', prestige: '프레스티지석', first: '일등석' })[cabin];
+function toggle(id: string) {
+    expanded.value = expanded.value.includes(id) ? expanded.value.filter((item) => item !== id) : [...expanded.value, id];
+}
+function changeQuantity(id: string, amount: number) {
+    quantity[id] = Math.max(0, Math.min(3, (quantity[id] || 0) + amount));
+    selected[id] = quantity[id] > 0;
+    calculated.value = false;
+}
+watch(serviceFlights, (flights) => {
+    expanded.value = flights.map((flight) => flight.id);
+    flights.forEach((flight) => {
+        selected[flight.id] ??= false;
+        quantity[flight.id] ??= 0;
+    });
+}, { immediate: true });
 </script>

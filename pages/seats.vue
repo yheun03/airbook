@@ -158,16 +158,19 @@ const rows = computed(() => {
     if (flight.value?.cabin === 'first') return Array.from({ length: 3 }, (_, index) => index + 1);
     if (flight.value?.cabin === 'prestige') return Array.from({ length: 5 }, (_, index) => index + 7);
     if (flight.value?.aircraft === 'A321') return Array.from({ length: 20 }, (_, index) => index + 1);
+    if (flight.value?.aircraft === 'A380-800') return Array.from({ length: 32 }, (_, index) => index + 28);
     return Array.from({ length: 34 }, (_, index) => index + 28);
 });
 const gridColumns = computed(() => {
     if (flight.value?.cabin === 'first') return '25px repeat(2, 82px)';
     if (flight.value?.cabin === 'prestige') return '25px repeat(6, 46px)';
-    return flight.value?.aircraft === 'A220-300'
-        ? '25px repeat(2, 32px) 48px repeat(3, 32px)'
-        : flight.value?.aircraft === 'A321'
-            ? '25px repeat(3, 32px) 48px repeat(2, 32px)'
-            : '25px repeat(3, 32px) 48px repeat(2, 32px) 48px repeat(2, 32px)';
+    return flight.value?.aircraft === 'A380-800'
+        ? '25px repeat(3, 32px) 48px repeat(4, 32px) 48px repeat(3, 32px)'
+        : flight.value?.aircraft === 'A220-300'
+            ? '25px repeat(2, 32px) 48px repeat(3, 32px)'
+            : flight.value?.aircraft === 'A321'
+                ? '25px repeat(3, 32px) 48px repeat(2, 32px)'
+                : '25px repeat(3, 32px) 48px repeat(2, 32px) 48px repeat(2, 32px)';
 });
 const cabinLabel = computed(() => ({ economy: '일반석', prestige: '프레스티지석', first: '일등석' })[flight.value?.cabin || 'economy']);
 const cabinFeatures = computed(() => {
@@ -178,6 +181,7 @@ const cabinFeatures = computed(() => {
 function aisleAfter(letter: string) {
     if (flight.value?.cabin === 'first') return letter === 'J';
     if (flight.value?.cabin === 'prestige') return letter === 'D' || letter === 'H';
+    if (flight.value?.aircraft === 'A380-800') return letter === 'C' || letter === 'G';
     return letter === 'D' || (flight.value?.aircraft === 'B787-9' && letter === 'G');
 }
 function blocked(seat: string) {

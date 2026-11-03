@@ -10,20 +10,20 @@ import type { ProjectConfig } from './types/project';
  */
 export const projectConfig = {
     key: 'onair',
-    companyName: '대한항공 예매 연습',
-    serviceName: 'KOREAN AIR PRACTICE',
+    companyName: '대한항공 결제 과정 안내 클론',
+    serviceName: 'KOREAN AIR BOOKING GUIDE',
     locale: 'ko',
     baseURL: '/flight-booking/',
     siteUrl: 'https://yheun03.github.io/flight-booking/',
     favicon: 'images/projects/onair/favicon.svg',
-    themeColor: '#071d75',
+    themeColor: '#051766',
     seo: {
-        title: '대한항공 예매 연습',
-        titleTemplate: '%s | KOREAN AIR PRACTICE',
-        description: '대한항공 스타일의 가상 항공 예약부터 온라인 체크인까지 체험하는 포트폴리오.',
-        keywords: ['대한항공', '항공 예약', '예매 연습', '포트폴리오'],
+        title: '대한항공 결제 과정 안내 클론',
+        titleTemplate: '%s | KOREAN AIR BOOKING GUIDE',
+        description: '대한항공의 항공권 검색부터 결제까지를 TEMP 데이터로 안내하는 비공식 클론 코딩 프로젝트.',
+        keywords: ['대한항공', '항공 예약', '결제 과정 안내', '클론 코딩'],
         ogImage: 'images/projects/onair/og-image.svg',
-        ogImageAlt: 'Korean Air booking practice',
+        ogImageAlt: '대한항공 결제 과정 안내 비공식 클론',
         twitterCard: 'summary_large_image',
     },
 } satisfies ProjectConfig;

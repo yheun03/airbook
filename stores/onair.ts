@@ -3,13 +3,13 @@ import { computed, ref } from 'vue';
 import type { Booking, FareId, Flight, MealId, MealPreference, Passenger, Search, SegmentId } from '~/types/onair';
 import { dateAfter, flightsFor, passengerError, searchError, seatBlocked, mealOffered, checkinWindow } from '~/utils/onair';
 
-const STORAGE_KEY = 'onair:booking:v1';
+const STORAGE_KEY = 'onair:booking:v3';
 const newSearch = (): Search => ({
     trip: 'roundtrip',
-    from: 'GMP',
-    to: 'CJU',
-    departure: dateAfter(7),
-    returning: dateAfter(8),
+    from: 'ICN',
+    to: 'LAX',
+    departure: '2026-12-14',
+    returning: '2026-12-15',
     adults: 1,
     cabin: 'economy',
 });
@@ -127,11 +127,11 @@ export const useOnairStore = defineStore('onair', () => {
     function fillPassengers() {
         draft.value.passengers = draft.value.passengers.map((passenger, index) => ({
             ...passenger,
-            firstName: index === 0 ? 'MINJUN' : 'SEOYEON',
-            lastName: index === 0 ? 'KIM' : 'LEE',
-            birth: index === 0 ? '1994-05-18' : '1996-08-22',
+            firstName: index === 0 ? 'TEMP' : 'SAMPLE',
+            lastName: 'USER',
+            birth: index === 0 ? '1990-01-01' : '1991-01-01',
         }));
-        draft.value.contact = { email: 'traveler@example.com', phone: '01012345678' };
+        draft.value.contact = { email: 'temp-passenger@example.invalid', phone: '01000000000' };
         persist();
     }
     async function pay() {

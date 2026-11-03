@@ -7,15 +7,15 @@
         </header>
         <div class="airline__columns">
             <div class="airline__stack">
+                <h1 class="airline-flight-page-title">{{ segment === 'outbound' ? '가는 편' : '오는 편' }}</h1>
                 <div class="airline__toolbar">
                     <strong>
-                        {{ airport(store.draft.search.from).city }}
+                        {{ segment === 'outbound' ? '서울/모든 공항' : airport(store.draft.search.to).city }}
                         <span aria-hidden="true">→</span>
-                        {{ airport(store.draft.search.to).city }}
+                        {{ segment === 'outbound' ? airport(store.draft.search.to).city : '서울/모든 공항' }}
                     </strong>
                     <NuxtLink to="/" class="airline__text-link">{{ t('onair.changeSearch') }}</NuxtLink>
                 </div>
-                <AppTabs v-model="segment" :items="segmentItems" variant="line" />
                 <div class="korean-date-strip" role="group" aria-label="주변 일자별 최저 운임">
                     <button type="button" aria-label="이전 7일 보기" @click="shiftDateWindow(-7)">‹</button>
                     <button v-for="item in dateOptions" :key="item.value" type="button"
@@ -29,10 +29,22 @@
                     <button type="button" aria-label="다음 7일 보기" @click="shiftDateWindow(7)">›</button>
                 </div>
                 <p class="sr-only" aria-live="polite">{{ dateChangeAnnouncement }}</p>
+                <AppTabs v-model="cabinModel" class="korean-cabin-tabs" :items="cabinItems" variant="line" />
                 <div class="airline__flight-toolbar">
-                    <p>{{ currentDate }} · {{ t('onair.direct') }} · {{ cabinLabel }}</p>
-                    <AppSelect v-model="sort" :label="t('onair.sort')" :items="sortOptions" :width="175" required
-                        size="sm" />
+                    <div class="korean-flight-filters">
+                        <button type="button" :class="{ 'is-current': sortOpen }" aria-haspopup="dialog"
+                            :aria-expanded="sortOpen" @click="sortOpen = !sortOpen">{{ sortLabel }} ⌄</button>
+                        <button type="button">직항 및 경유</button>
+                        <div v-if="sortOpen" class="korean-sort-panel" role="dialog" aria-label="정렬 기준 선택">
+                            <header><strong>정렬 기준 선택</strong><button type="button" aria-label="닫기"
+                                    @click="sortOpen = false">×</button></header>
+                            <label v-for="item in sortOptions" :key="item.value">
+                                <input v-model="sort" type="radio" name="flight-sort" :value="item.value" />
+                                <span>{{ item.label }}</span>
+                            </label>
+                            <AppButton variant="outline" tone="primary" @click="sortOpen = false">적용</AppButton>
+                        </div>
+                    </div>
                 </div>
                 <article v-for="entry in sortedFlights" :key="entry.flight.id" class="airline-flight"
                     :aria-labelledby="`flight-title-${entry.flight.id}`" :class="{
@@ -99,7 +111,6 @@
                             @click="store.selectFlight(segment, entry.index, fare.id)">
                             <span class="korean-fare-name">{{ fareLabel(fare.id) }}</span>
                             <strong>{{ money(entry.flight.price + entry.flight.tax + fare.extra) }} 원</strong>
-                            <small v-if="fare.id !== 'light'">{{ fare.id === 'standard' ? '4석' : '2석' }}</small>
                             <span v-if="selected?.id === entry.flight.id && selected?.fare === fare.id">✓</span>
                         </AppButton>
                     </div>
@@ -155,18 +166,11 @@
                         </div>
                     </div>
                 </article>
-                <section class="airline__panel airline__stack">
-                    <h2>{{ t('onair.fareConditions') }}</h2>
-                    <p v-for="fare in fares" :key="fare.id">
-                        <strong>{{ fareLabel(fare.id) }}</strong>
-                        · {{ t(`onair.${fare.id}Rule`) }}
-                    </p>
-                    <p class="airline__muted">{{ t('onair.fareNotice') }}</p>
-                    <p class="airline__muted">{{ t('onair.fictionalTime') }}</p>
-                </section>
                 <p v-if="error" class="airline__error" role="alert">{{ t(`onair.${error}`) }}</p>
-                <div class="airline__actions">
-                    <AppButton to="/">{{ t('onair.back') }}</AppButton>
+                <div class="airline-flight-total">
+                    <span>총액</span>
+                    <strong>{{ money(selected ? selected.price + selected.tax : lowestCurrentPrice) }}
+                        <small>원</small></strong>
                     <AppButton variant="fill" tone="primary" size="lg" @click="next">
                         {{
                             segment === 'outbound' &&
@@ -187,7 +191,7 @@
 <script setup lang="ts">
 import { useOnairStore } from '~/stores/onair';
 import { flightsFor, airport, money, dateAfter } from '~/utils/onair';
-import type { FareId, SegmentId } from '~/types/onair';
+import type { CabinClass, FareId, SegmentId } from '~/types/onair';
 
 definePageMeta({ layout: 'airline' });
 useHead({ title: '항공편 선택' });
@@ -195,6 +199,7 @@ const store = useOnairStore();
 const { t } = useI18nText();
 const segment = ref<SegmentId>('outbound');
 const sort = ref('price');
+const sortOpen = ref(false);
 const error = ref('');
 const detailFlightId = ref('');
 const dateWindowOffset = ref(0);
@@ -208,14 +213,13 @@ watch(
 const cabinLabel = computed(() => ({ economy: '일반석', prestige: '프레스티지석', first: '일등석' })[store.draft.search.cabin]);
 const fares = computed<{ id: FareId; extra: number }[]>(() => {
     const extras = {
-        economy: [0, 35000, 85000],
-        prestige: [0, 170000, 350000],
-        first: [0, 280000, 520000],
+        economy: [0, 1000000],
+        prestige: [0, 350000],
+        first: [0, 520000],
     }[store.draft.search.cabin];
     return [
-        { id: 'light', extra: extras[0] },
-        { id: 'standard', extra: extras[1] },
-        { id: 'flex', extra: extras[2] },
+        { id: 'standard', extra: extras[0] },
+        { id: 'flex', extra: extras[1] },
     ];
 });
 function fareLabel(fare: FareId) {
@@ -223,17 +227,19 @@ function fareLabel(fare: FareId) {
     const prefix = store.draft.search.cabin === 'first' ? '일등석' : '프레스티지';
     return `${prefix} ${{ light: '세이버', standard: '스탠다드', flex: '플렉스' }[fare]}`;
 }
-const sortOptions = computed(() => [
-    { value: 'price', label: t('onair.priceSort') },
-    { value: 'time', label: t('onair.timeSort') },
-]);
-const segmentItems = computed(() =>
-    store.requiredSegments.map((id) => ({
-        id,
-        title: t(`onair.${id}`),
-        badge: store.draft.flights.some((flight) => flight.segment === id) ? '✓' : undefined,
-    })),
-);
+const cabinItems = [
+    { id: 'economy', title: '일반석' },
+    { id: 'prestige', title: '프레스티지석' },
+    { id: 'first', title: '일등석' },
+];
+const cabinModel = computed<CabinClass>({
+    get: () => store.draft.search.cabin,
+    set: (value) => {
+        store.draft.search.cabin = value;
+        store.draft.flights = [];
+        store.persist();
+    },
+});
 const currentDate = computed(() => (segment.value === 'outbound' ? store.draft.search.departure : store.draft.search.returning));
 const dateOptions = computed(() => {
     const date = new Date(`${currentDate.value}T12:00:00`);
@@ -248,16 +254,28 @@ const dateOptions = computed(() => {
         const prices = flightsFor(search, segment.value, 'light').map((flight) => flight.price + flight.tax);
         return {
             value,
-            label: `${String(current.getMonth() + 1).padStart(2, '0')}/${String(current.getDate()).padStart(2, '0')}(${['일', '월', '화', '수', '목', '금', '토'][current.getDay()]})`,
+            label: `${String(current.getDate()).padStart(2, '0')}(${['일', '월', '화', '수', '목', '금', '토'][current.getDay()]})`,
             fullLabel: `${current.getFullYear()}년 ${current.getMonth() + 1}월 ${current.getDate()}일 ${['일요일', '월요일', '화요일', '수요일', '목요일', '금요일', '토요일'][current.getDay()]}`,
             price: prices.length ? Math.min(...prices) : 0,
         };
     });
 });
+const sortOptions = [
+    { value: 'price', label: '추천 순' },
+    { value: 'departure', label: '출발 시간 순' },
+    { value: 'arrival', label: '도착 시간 순' },
+    { value: 'duration', label: '여행 시간 순' },
+];
+const sortLabel = computed(() => sortOptions.find((item) => item.value === sort.value)?.label || '추천 순');
 const sortedFlights = computed(() =>
     flightsFor(store.draft.search, segment.value)
         .map((flight, index) => ({ flight, index }))
-        .sort((a, b) => (sort.value === 'price' ? a.flight.price - b.flight.price : a.flight.departure.localeCompare(b.flight.departure))),
+        .sort((a, b) => {
+            if (sort.value === 'price') return a.flight.price - b.flight.price;
+            if (sort.value === 'arrival') return a.flight.arrival.localeCompare(b.flight.arrival);
+            if (sort.value === 'duration') return a.flight.duration - b.flight.duration;
+            return a.flight.departure.localeCompare(b.flight.departure);
+        }),
 );
 const lowestCurrentPrice = computed(() => Math.min(...sortedFlights.value.map(({ flight }) => flight.price + flight.tax)));
 const selected = computed(() => store.draft.flights.find((flight) => flight.segment === segment.value));
