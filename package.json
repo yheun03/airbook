@@ -1,8 +1,8 @@
 {
-    "name": "koreanair",
+    "name": "airbook",
     "version": "0.0.1",
     "private": true,
-    "homepage": "https://yheun03.github.io/koreanair/",
+    "homepage": "https://yheun03.github.io/airbook/",
     "type": "module",
     "engines": {
         "node": ">=20 <23"
