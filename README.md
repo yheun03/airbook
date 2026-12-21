@@ -20,7 +20,7 @@ npm run generate
 
 정적 결과물은 `.output/public`입니다. 브라우저 주소로 직접 접속해 사용합니다. HTML 파일을 `file://`로 열면 저장·라우팅이 정상 동작하지 않습니다.
 
-배포 기본 경로는 `/flight-booking/`, 운영 주소는 `https://yheun03.github.io/flight-booking/`입니다. `npm run dev`는 `NUXT_APP_BASE_URL=/`를 적용하므로 로컬에서는 기존처럼 `http://localhost:3000/`을 사용합니다.
+배포 기본 경로는 `/koreanair/`, 운영 주소는 `https://yheun03.github.io/koreanair/`입니다. `npm run dev`는 `NUXT_APP_BASE_URL=/`를 적용하므로 로컬에서는 기존처럼 `http://localhost:3000/`을 사용합니다.
 
 ## GitHub Pages 배포
 
@@ -36,7 +36,7 @@ npm run deploy
 - Branch: **gh-pages**
 - Folder: **/ (root)**
 
-배포 주소: [대한항공 결제 과정 안내 클론](https://yheun03.github.io/flight-booking/). 이후에는 `npm run deploy`로 갱신할 수 있습니다. 배포 설정 변경 작업에서는 실제 GitHub push와 사이트 공개를 실행하지 않았습니다.
+배포 주소: [대한항공 결제 과정 안내 클론](https://yheun03.github.io/koreanair/). 이후에는 `npm run deploy`로 갱신할 수 있습니다. 배포 설정 변경 작업에서는 실제 GitHub push와 사이트 공개를 실행하지 않았습니다.
 
 다른 저장소나 도메인으로 옮길 때에는 `project.config.ts`의 `baseURL`, `siteUrl` 및 package.json의 `homepage`를 함께 변경합니다.
 

@@ -1,8 +1,8 @@
 {
-    "name": "onair",
+    "name": "koreanair",
     "version": "0.0.1",
     "private": true,
-    "homepage": "https://yheun03.github.io/flight-booking/",
+    "homepage": "https://yheun03.github.io/koreanair/",
     "type": "module",
     "engines": {
         "node": ">=20 <23"

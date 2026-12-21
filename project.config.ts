@@ -13,8 +13,8 @@ export const projectConfig = {
     companyName: '대한항공 결제 과정 안내 클론',
     serviceName: 'KOREAN AIR BOOKING GUIDE',
     locale: 'ko',
-    baseURL: '/flight-booking/',
-    siteUrl: 'https://yheun03.github.io/flight-booking/',
+    baseURL: '/koreanair/',
+    siteUrl: 'https://yheun03.github.io/koreanair/',
     favicon: 'images/projects/onair/favicon.svg',
     themeColor: '#051766',
     seo: {
